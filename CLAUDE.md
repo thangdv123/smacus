@@ -37,7 +37,7 @@
 - Shared hosting Linux (cPanel/DirectAdmin) + Cloudflare (gói miễn phí).
 - Yêu cầu hosting: PHP 8.3/8.4 + extension ở mục 3, có SSH, trỏ document root vào `public/`, cron mỗi phút, MySQL 8 / MariaDB 10.6+, SMTP.
 - Queue: cron `* * * * * php artisan schedule:run`; trong scheduler chạy `queue:work --stop-when-empty`. Không dùng Supervisor.
-- Deploy upload thủ công: build asset trên máy (`npm run build`), `composer install --no-dev --optimize-autoloader`, nén bỏ `node_modules`, `.env`, `storage/logs`, `tests`; trên server chạy `migrate --force`, `optimize`, `filament:optimize`. Nếu hosting chặn symlink thì cấu hình disk upload không phụ thuộc `storage:link`.
+- Deploy upload thủ công: build asset trên máy (`npm run build`), `composer install --no-dev --optimize-autoloader`, nén bỏ `node_modules`, `.env`, `storage/logs`, `tests`; trên server chạy `migrate --force`, `optimize`, `filament:optimize`, `filament:assets`. File upload nằm ở `public/uploads` (disk `media`, không dùng `storage:link`, không có trong Git): khi deploy không được ghi đè/xóa thư mục này; sao lưu cùng database.
 
 ## 5. Song ngữ Việt–Anh
 
@@ -52,13 +52,19 @@
 
 ## 6. Cấu trúc dữ liệu
 
-Quy ước chung: bảng chính chứa dữ liệu dùng chung hai ngôn ngữ; bảng `*_translations` có `locale` (vi/en) + các trường dịch, unique (`<parent>_id`, `locale`) và unique (`locale`, `slug`) nếu có slug. Trường SEO dịch: `seo_title`, `seo_description`, `og_image`. Có `sort_order`, `is_active` khi hợp lý. Dùng soft delete cho nội dung chính.
+Quy ước chung: bảng chính chứa dữ liệu dùng chung hai ngôn ngữ; bảng `*_translations` có `locale` (vi/en) + các trường dịch, unique (`<parent>_id`, `locale`) và unique (`locale`, `slug`) nếu có slug. Trường SEO dịch: `seo_title`, `seo_description`, `og_image_id` (FK `media`, nullOnDelete). Có `sort_order`, `is_active` khi hợp lý. Dùng soft delete cho nội dung chính.
+
+**Thư viện media (kiểu WordPress)** — mọi ảnh/file upload đều đi qua đây, không dùng FileUpload riêng trong form.
+
+- `media` (+ `_translations`: alt): `disk` (= `media`, gốc `public/uploads`, không cần `storage:link`), `directory` (Y/m), `filename`, `original_name`, `title`, `mime_type`, `size`, `width`, `height`, `variants` (thumb 300 / medium 768 / large 1600), `uploaded_by`, `folder_id`.
+- `media_folders`: `parent_id`, `name` — thư mục ảo (chỉ phân loại trong database, file thật không di chuyển, URL không đổi). Xóa thư mục thì file và thư mục con chuyển lên thư mục cha. Ảnh jpg/png/webp/gif tự chuyển WebP (cạnh dài ≤ 2560); PDF lưu nguyên. Xử lý bằng GD: `App\Services\Media\MediaUploader`.
+- Trong form dùng field `App\Filament\Forms\Components\MediaPicker` (lưu id media; `->multiple()` lưu mảng id; `->acceptDocuments()` cho phép PDF). Bấm nút mở popup thư viện dùng chung (render 1 lần ở cuối trang admin): thư mục, upload, chọn (nhiều), chuyển thư mục, sửa alt, xóa.
 
 **Sản phẩm — 2 cấp: Danh mục → Sản phẩm** (KHÔNG có quản lý màu sắc)
 
 - `product_categories` (+ `_translations`: name, slug, description, SEO, is_published): dòng hàng — tấm ốp nano, tấm lam sóng, tấm ốp trần, phụ kiện phào nẹp. Có `parent_id` nullable, `sort_order`, `is_active`.
-- `products` (+ `_translations`: name, slug, short_description, description, SEO, is_published): `product_category_id`, `code` (mã sản phẩm, unique), `is_featured`, `sort_order`, `is_active`. Mỗi sản phẩm có trang riêng.
-- `product_images` (+ `_translations`: alt) = **gallery**: `product_id`, `path`, `is_cover`, `sort_order`. Ảnh upload tự chuyển WebP + sinh vài kích thước.
+- `products` (+ `_translations`: name, slug, short_description, description, seo_title, seo_description, is_published): `product_category_id`, `code` (mã sản phẩm, unique), `is_featured`, `sort_order`, `is_active`, `og_image_id` (**dùng chung VI/EN**, nằm ở bảng chính, không dịch; trống thì dùng ảnh đại diện gallery). Mỗi sản phẩm có trang riêng.
+- `product_images` (+ `_translations`: alt) = **gallery**: `product_id`, `media_id` (chọn từ thư viện media), `is_cover`, `sort_order`. Alt riêng theo sản phẩm; trống thì dùng alt của media.
 - `attributes` (+ `_translations`: name) = **thuộc tính do admin tự quản lý** (Chất liệu / Material, Size, Độ dày, MOQ…): `sort_order`. KHÔNG có cột đơn vị — giá trị gõ tự do.
 - `product_attribute_values` (+ `_translations`: value): `product_id`, `attribute_id`, `sort_order`; unique (`product_id`, `attribute_id`). Bản dịch `vi` bắt buộc, `en` tùy chọn — thiếu `en` thì hiển thị giá trị `vi`.
 - KHÔNG có cột thông số cố định (độ dày, khổ, MOQ, lead time…) — tất cả là thuộc tính. Không tự đổi đơn vị.
@@ -75,7 +81,9 @@ Quy ước chung: bảng chính chứa dữ liệu dùng chung hai ngôn ngữ; 
 
 - `settings`: key / value / `locale` nullable (hotline, Zalo, WhatsApp, email, địa chỉ, tên công ty, mã GA4…).
 - `redirects`: `old_url`, `new_url`, `status_code` (301/302), `hits`, `is_auto`. Đổi slug → tự tạo 301, tránh chuỗi redirect.
-- `leads`: `locale`, `type` (quote / dealer / export_rfq / sample / oem), `status` (new / contacted / quoted / won / lost / spam), `assigned_to`, `notes`, `name`, `company`, `company_website`, `phone`, `email`, `country`, `province_state`, `product_id` nullable, `product_interest`, `quantity`, `destination_port`, `incoterm`, `message`, `attachments` (bảng phụ `lead_attachments`), `consent`, `source_url`, `referrer`, `utm_source`, `utm_medium`, `utm_campaign`, `gclid`, `ip`, `user_agent`.
+- `leads`: `locale`, `type` (quote / dealer / export_rfq / sample / oem), `status` (new / contacted / quoted / won / lost / spam), `assigned_to`, `notes`, `name`, `company`, `company_website`, `phone`, `email`, `country`, `province_state`, `product_id` nullable, `product_interest`, `quantity`, `destination_port`, `incoterm`, `message`, `attachments` (bảng phụ `lead_attachments`), `consent`, `source_url`, `referrer`, `utm_source`, `utm_medium`, `utm_campaign`, `gclid`, `ip`, `user_agent`, `quoted_at` (tự ghi khi chuyển sang `quoted`).
+  - Nhãn trạng thái trong admin: new = **Mới**, contacted = **Đã liên hệ**, quoted = **Đã gửi báo giá**, won = **Chốt đơn**, lost = **Không thành công**, spam = **Spam**.
+  - Yêu cầu báo giá từ form public là lead `type = quote` (xem mục 8a).
 - `users`: thêm cột `role` (admin / sales_vi / sales_export). Phân quyền bằng Policy của Laravel.
 
 ## 7. Quản trị Filament
@@ -83,12 +91,14 @@ Quy ước chung: bảng chính chứa dữ liệu dùng chung hai ngôn ngữ; 
 - Đường dẫn admin lấy từ `.env` `ADMIN_PATH` (mặc định `quan-tri`), không dùng `/admin`. Giao diện admin tiếng Việt.
 - Mọi trường dịch nằm trong **Tabs "Tiếng Việt" / "English"** trên cùng một form. Viết một helper/trait dùng chung để load/lưu bản dịch Astrotomic cho mọi Resource.
 - Slug tự sinh khi gõ tên (chỉ khi slug còn trống), sửa được.
-- Nhóm menu: **Sản phẩm** (Danh mục, Sản phẩm, Thuộc tính), **Nội dung** (Bài viết, Danh mục tin, Trang, FAQ, Tài liệu), **Khách hàng** (Lead), **Hệ thống** (Cài đặt, Redirect, Người dùng).
+- Nhóm menu: **Sản phẩm** (Danh mục, Sản phẩm, Thuộc tính), **Nội dung** (Bài viết, Danh mục tin, Trang, FAQ, Tài liệu, Thư viện media), **Khách hàng** (Lead), **Hệ thống** (Cài đặt, Redirect, Người dùng).
 - Form sản phẩm gồm 3 khu vực:
   - **Thông tin chung**: danh mục, mã, tab Việt/Anh cho tên, slug, mô tả, SEO; nổi bật, bật/tắt.
-  - **Gallery**: upload nhiều ảnh một lần, kéo-thả sắp xếp, chọn ảnh đại diện, alt Việt/Anh.
+  - **Gallery**: nút "Thêm ảnh" mở popup thư viện media (upload / chọn nhiều ảnh), kéo-thả sắp xếp, chọn ảnh đại diện, alt Việt/Anh.
   - **Thuộc tính**: Repeater, nút "+" thêm dòng; mỗi dòng = Select thuộc tính + ô giá trị tiếng Việt (bắt buộc) + ô giá trị tiếng Anh (tùy chọn); thuộc tính đã chọn không hiện lại ở dòng khác; Select có nút tạo thuộc tính mới ngay tại chỗ; kéo-thả sắp xếp.
 - Lead: lọc theo ngôn ngữ, loại, trạng thái, người phụ trách, khoảng ngày; badge số lead mới; `sales_vi` chỉ thấy lead `vi`, `sales_export` chỉ thấy lead `en`; xuất CSV.
+  - Trang xem/sửa lead: sửa thông tin khách (họ tên, SĐT, email, công ty…), đổi trạng thái (Mới → Đã liên hệ → Đã gửi báo giá → Chốt đơn / Không thành công / Spam), chọn người phụ trách, ghi chú nội bộ. Hiển thị nguồn (trang gửi form, sản phẩm quan tâm, UTM) chỉ để xem.
+  - Nút nhanh trên danh sách và trang sửa: "Đánh dấu đã gửi báo giá" (status = quoted, ghi `quoted_at`).
 - Dashboard: lead mới theo ngày, theo loại, theo ngôn ngữ.
 - Cài đặt: một trang Filament dạng form (không phải bảng CRUD).
 
@@ -96,7 +106,16 @@ Quy ước chung: bảng chính chứa dữ liệu dùng chung hai ngôn ngữ; 
 
 - Form Việt: báo giá, đăng ký đại lý. Form Anh: RFQ xuất khẩu, xin mẫu, OEM.
 - Validate phía server, honeypot, rate limit; CAPTCHA chỉ bật khi bị spam. Có checkbox đồng ý chính sách bảo mật.
-- Lưu lead vào database trước, gửi email thông báo qua queue; lỗi email không làm mất lead. Trang cảm ơn riêng từng form.
+- Lưu lead vào database; **không gửi email thông báo** — chỉ thông báo trong admin (badge số lead mới trên menu + thông báo chuông Filament). Trang cảm ơn riêng từng form.
+
+### 8a. Form yêu cầu báo giá (làm sau Module 12 và giao diện public)
+
+- Một form dùng chung (Blade component), đặt ở 3 chỗ: **trang chủ**, **trang liên hệ**, **popup "Nhận báo giá"** mở từ nút trên header / nút nổi ở mọi trang public (cả `/vi` và `/en`).
+- Trường: **Họ tên**, **Số điện thoại**, **Email**, **Nội dung**, checkbox đồng ý chính sách bảo mật. **Bắt buộc: họ tên + số điện thoại** (đã chốt); email và nội dung tùy chọn. Validate SĐT: bản `vi` theo số Việt Nam (0xxxxxxxxx hoặc +84…), bản `en` cho phép số quốc tế.
+- Tự ghi kèm (ẩn): `locale`, `source_url`, `referrer`, UTM, `gclid`, `ip`, `user_agent`; mở popup từ trang sản phẩm thì tự gắn `product_id`.
+- Gửi xong: lưu lead `type = quote`, `status = new` → thông báo trong admin (badge + chuông, **không gửi email**) → thông báo cảm ơn (popup) hoặc trang cảm ơn; bắn sự kiện GA4 `submit_quote`.
+- Chống spam như mục 8 (honeypot, rate limit). Gửi bằng Livewire hoặc form POST thường, không SPA.
+- Trong admin: lead mới hiện ở **Khách hàng → Lead** (badge số mới), nhân viên cập nhật thông tin và trạng thái "Đã gửi báo giá" như mục 7.
 
 ## 9. SEO kỹ thuật + AI (làm sau admin)
 
@@ -116,21 +135,22 @@ Mỗi module chỉ tạo đúng migration/model/màn hình của module đó (da
 | 0 | Khởi tạo dự án | Kiểm tra PHP/extension, tạo Laravel 13 trong thư mục hiện tại, MySQL, Filament 5, Git, `ADMIN_PATH=quan-tri`, admin tiếng Việt, tài khoản admin | Đăng nhập được `/quan-tri` |
 | 1 | Cài đặt chung | Trang form settings: tên công ty Việt/Anh, hotline, Zalo, WhatsApp, email, địa chỉ, GA4 | Lưu xong tải lại vẫn còn |
 | 2 | Danh mục sản phẩm | Khung song ngữ dùng chung (trait/helper Tabs Việt/Anh, slug tự sinh) + Resource danh mục | Slug tự sinh không dấu, trùng slug báo lỗi |
+| 2b | Thư viện media | Bảng `media`, trang Thư viện media, popup chọn file + field `MediaPicker`, WebP + kích thước; ảnh OG danh mục dùng MediaPicker | Thư mục, upload/chọn nhiều/chuyển/xóa trong popup, file lưu .webp |
 | 3 | Thuộc tính | Resource thuộc tính, tên Việt/Anh, sắp xếp | Thêm được Chất liệu, Size… |
 | 4 | Sản phẩm — thông tin chung | Resource sản phẩm, lọc theo danh mục | Thêm/sửa/xóa, lọc đúng |
-| 5 | Sản phẩm — gallery | Upload nhiều ảnh, WebP, sắp xếp, ảnh đại diện, alt | File lưu .webp, đổi thứ tự được |
+| 5 | Sản phẩm — gallery | Chọn nhiều ảnh từ thư viện media, sắp xếp, ảnh đại diện, alt | Thêm ảnh qua popup, đổi thứ tự được |
 | 6 | Sản phẩm — thuộc tính | Repeater thuộc tính như mục 7 | Size = 18mm, không chọn trùng |
 | 7 | Danh mục tin tức | Cha/con, Việt/Anh | Hiển thị đúng cây |
 | 8 | Bài viết | Nội dung, ảnh bìa, ngày đăng, SEO, sản phẩm liên quan | Viết bài 2 ngôn ngữ |
 | 9 | Trang tĩnh | Trang hệ thống theo `key` | Sửa được từng trang |
 | 10 | FAQ | Gắn trang/sản phẩm/danh mục | Hiện đúng chỗ gắn |
 | 11 | Tài liệu | Catalogue/spec sheet theo ngôn ngữ | Upload PDF, tải được |
-| 12 | Lead | Danh sách (seed mẫu), lọc, trạng thái, ghi chú, badge, CSV | Lọc đúng, CSV mở được Excel |
+| 12 | Lead & yêu cầu báo giá (admin) | Bảng `leads`, danh sách (seed `[MẪU]`), lọc, trang sửa thông tin khách, trạng thái tiếng Việt, nút "Đánh dấu đã gửi báo giá", người phụ trách, ghi chú, badge, CSV | Sửa lead, đổi sang "Đã gửi báo giá" có `quoted_at`; lọc đúng; CSV mở được Excel |
 | 13 | Người dùng & phân quyền | admin / sales_vi / sales_export | Sale chỉ thấy lead đúng ngôn ngữ |
 | 14 | Redirect | Thủ công + tự 301 khi đổi slug | Đổi slug sinh dòng redirect |
 | 15 | Dashboard | Thống kê lead, sản phẩm, bài viết | Số liệu khớp |
 
-Sau giai đoạn admin (chưa làm khi chưa được yêu cầu): route `{locale}` + giao diện public → form & lead → SEO/sitemap/schema/robots/llms.txt → tự chuyển ngôn ngữ theo Cloudflare → deploy.
+Sau giai đoạn admin (chưa làm khi chưa được yêu cầu): route `{locale}` + giao diện public → **form yêu cầu báo giá (mục 8a: trang chủ, trang liên hệ, popup mọi trang)** → các form lead khác (mục 8) → SEO/sitemap/schema/robots/llms.txt → tự chuyển ngôn ngữ theo Cloudflare → deploy.
 
 Thư mục dự án: `C:\xampp\htdocs\smacus`. Database đề xuất: `smacus`.
 
