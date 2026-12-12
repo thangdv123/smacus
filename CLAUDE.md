@@ -1,0 +1,141 @@
+# Website tấm nhựa nội thất — quy tắc dự án
+
+> File này dành cho Claude Code. Đọc kỹ trước mọi thao tác. Trả lời chủ dự án bằng tiếng Việt.
+
+## 1. Bối cảnh
+
+- Website nhà máy B2B, KHÔNG phải shop bán lẻ, không giỏ hàng giai đoạn đầu.
+- Tiếng Việt: lấy lead đại lý / thợ thi công / công trình trong nước.
+- Tiếng Anh: lấy RFQ từ nhà nhập khẩu, nhà phân phối, khách OEM/private label tại Mỹ.
+- Ra mắt **cả hai ngôn ngữ cùng lúc**.
+- Tên thương hiệu và domain chưa chốt: dùng placeholder `[BRAND]` / `[brand.com]` (đặt trong `.env` / settings, không hard-code).
+- KHÔNG tự bịa: tên thương hiệu, thông số sản phẩm, giá, chứng nhận, công suất, MOQ, mã HS, thuế xuất khẩu. Dữ liệu mẫu (seeder) phải ghi rõ tiền tố `[MẪU]` / `[SAMPLE]`. Thiếu dữ liệu thật thì hỏi chủ dự án.
+- Chủ dự án tự code cùng AI: làm từng bước nhỏ, giải thích ngắn gọn, sau mỗi bước báo cách kiểm tra và đề nghị commit Git.
+
+## 2. Công nghệ đã chốt
+
+- **Laravel 13**, **Filament 5** (Livewire 4), Blade + Tailwind CSS + Vite (render phía server, không SPA).
+- PHP: máy local chạy **PHP 8.4**, nhưng code phải **tương thích PHP 8.3** (hosting chưa chốt).
+- Database: MySQL/MariaDB, charset `utf8mb4`, collation `utf8mb4_unicode_ci`. Không dùng SQLite (Laravel 13 mặc định SQLite → phải đổi `.env` sang `DB_CONNECTION=mysql`).
+- Cache / queue / session: driver `database`. Thiết kế để sau nâng Redis được.
+- Bản dịch nội dung: package `astrotomic/laravel-translatable` (bảng `*_translations` riêng, KHÔNG lưu JSON).
+- Không dùng plugin Filament bên thứ ba nếu chưa chắc hỗ trợ Filament 5; ưu tiên tự viết helper/trait dùng chung.
+- Không đề xuất Herd / Docker / SQLite / Sail.
+
+## 3. Môi trường local (Windows + XAMPP)
+
+- XAMPP với PHP 8.4 Thread Safe. Extension cần bật trong `php.ini`: `intl`, `gd` (có WebP), `zip`, `fileinfo`, `pdo_mysql`, `mbstring`, `openssl`. Kiểm tra bằng `php -m` trước khi cài.
+- Dự án nằm trong `C:\xampp\htdocs\<tên-thư-mục>`. Chạy dev bằng `php artisan serve` (hoặc VirtualHost trỏ vào `public/`, bật `mod_rewrite`).
+- Database tạo qua phpMyAdmin (hoặc `C:\xampp\mysql\bin\mysql.exe` nếu chủ dự án đồng ý). User mặc định XAMPP: `root`, mật khẩu trống.
+- Composer và Node cài riêng trên máy. Lệnh chạy trong terminal của VS Code (PowerShell).
+- Nếu thư mục hiện tại chưa có Laravel mà đã có file này: tạo dự án vào thư mục tạm rồi chuyển nội dung lên, **giữ nguyên CLAUDE.md**.
+- Dùng Git local ngay từ đầu (`git init`), commit sau mỗi bước chạy được.
+- Có biến `.env` `GEO_FAKE_COUNTRY` để giả lập quốc gia khi test (local không có Cloudflare).
+
+## 4. Hosting & deploy (chưa thuê)
+
+- Shared hosting Linux (cPanel/DirectAdmin) + Cloudflare (gói miễn phí).
+- Yêu cầu hosting: PHP 8.3/8.4 + extension ở mục 3, có SSH, trỏ document root vào `public/`, cron mỗi phút, MySQL 8 / MariaDB 10.6+, SMTP.
+- Queue: cron `* * * * * php artisan schedule:run`; trong scheduler chạy `queue:work --stop-when-empty`. Không dùng Supervisor.
+- Deploy upload thủ công: build asset trên máy (`npm run build`), `composer install --no-dev --optimize-autoloader`, nén bỏ `node_modules`, `.env`, `storage/logs`, `tests`; trên server chạy `migrate --force`, `optimize`, `filament:optimize`. Nếu hosting chặn symlink thì cấu hình disk upload không phụ thuộc `storage:link`.
+
+## 5. Song ngữ Việt–Anh
+
+- URL theo thư mục `/vi/` và `/en/`, route group `{locale}` + middleware set locale. Không có dấu `/` cuối URL (bản có `/` → 301).
+- Slug dịch riêng theo ngôn ngữ, duy nhất trong cùng ngôn ngữ, tự sinh từ tên (bỏ dấu tiếng Việt), sửa được.
+- hreflang `vi-VN`, `en-US`, `x-default` (đích x-default: chốt sau); canonical riêng từng ngôn ngữ. Chỉ xuất hreflang khi cả hai bản đều đã xuất bản.
+- Sitemap: `sitemap-vi.xml`, `sitemap-en.xml`, sitemap index.
+- Nút chuyển ngôn ngữ giữ trang tương ứng; bản kia chưa có → về danh mục cha, không có nữa → trang chủ ngôn ngữ kia.
+- Tự nhận diện ở `/` lần đầu: `CF-IPCountry` = VN → 302 `/vi`, khác → 302 `/en`; không có header thì Accept-Language. Khách tự chọn → cookie, không tự chuyển nữa. Link sâu không bao giờ tự chuyển. Không chuyển hướng bot. Trang `/` không cache toàn trang.
+- Chuỗi giao diện cố định: `lang/vi`, `lang/en`. Nội dung: bảng dịch trong database.
+- Mỗi bản dịch có trạng thái riêng (`is_published`). Mặc định admin cảnh báo khi xuất bản mà thiếu bản dịch còn lại.
+
+## 6. Cấu trúc dữ liệu
+
+Quy ước chung: bảng chính chứa dữ liệu dùng chung hai ngôn ngữ; bảng `*_translations` có `locale` (vi/en) + các trường dịch, unique (`<parent>_id`, `locale`) và unique (`locale`, `slug`) nếu có slug. Trường SEO dịch: `seo_title`, `seo_description`, `og_image`. Có `sort_order`, `is_active` khi hợp lý. Dùng soft delete cho nội dung chính.
+
+**Sản phẩm — 2 cấp: Danh mục → Sản phẩm** (KHÔNG có quản lý màu sắc)
+
+- `product_categories` (+ `_translations`: name, slug, description, SEO, is_published): dòng hàng — tấm ốp nano, tấm lam sóng, tấm ốp trần, phụ kiện phào nẹp. Có `parent_id` nullable, `sort_order`, `is_active`.
+- `products` (+ `_translations`: name, slug, short_description, description, SEO, is_published): `product_category_id`, `code` (mã sản phẩm, unique), `is_featured`, `sort_order`, `is_active`. Mỗi sản phẩm có trang riêng.
+- `product_images` (+ `_translations`: alt) = **gallery**: `product_id`, `path`, `is_cover`, `sort_order`. Ảnh upload tự chuyển WebP + sinh vài kích thước.
+- `attributes` (+ `_translations`: name) = **thuộc tính do admin tự quản lý** (Chất liệu / Material, Size, Độ dày, MOQ…): `sort_order`. KHÔNG có cột đơn vị — giá trị gõ tự do.
+- `product_attribute_values` (+ `_translations`: value): `product_id`, `attribute_id`, `sort_order`; unique (`product_id`, `attribute_id`). Bản dịch `vi` bắt buộc, `en` tùy chọn — thiếu `en` thì hiển thị giá trị `vi`.
+- KHÔNG có cột thông số cố định (độ dày, khổ, MOQ, lead time…) — tất cả là thuộc tính. Không tự đổi đơn vị.
+
+**Nội dung**
+
+- `news_categories` (+ `_translations`), có `parent_id`: Tin tức/News → Kiến thức/Guides, Công trình/Projects, Ứng dụng/Applications.
+- `posts` (+ `_translations`: title, slug, excerpt, content, SEO, is_published): `news_category_id`, `cover_image`, `published_at`. Pivot `post_product` để liên kết nội bộ.
+- `pages` (+ `_translations`): có `key` cố định cho trang hệ thống (about, oem, export, quality, dealer, pricing, privacy…).
+- `faqs` (+ `_translations`: question, answer): quan hệ đa hình `faqable` nullable (gắn vào page / product / category, hoặc FAQ chung).
+- `documents`: `type` (catalogue / spec_sheet), `locale`, `title`, `file_path`, `product_id` nullable, `download_count`.
+
+**Hệ thống**
+
+- `settings`: key / value / `locale` nullable (hotline, Zalo, WhatsApp, email, địa chỉ, tên công ty, mã GA4…).
+- `redirects`: `old_url`, `new_url`, `status_code` (301/302), `hits`, `is_auto`. Đổi slug → tự tạo 301, tránh chuỗi redirect.
+- `leads`: `locale`, `type` (quote / dealer / export_rfq / sample / oem), `status` (new / contacted / quoted / won / lost / spam), `assigned_to`, `notes`, `name`, `company`, `company_website`, `phone`, `email`, `country`, `province_state`, `product_id` nullable, `product_interest`, `quantity`, `destination_port`, `incoterm`, `message`, `attachments` (bảng phụ `lead_attachments`), `consent`, `source_url`, `referrer`, `utm_source`, `utm_medium`, `utm_campaign`, `gclid`, `ip`, `user_agent`.
+- `users`: thêm cột `role` (admin / sales_vi / sales_export). Phân quyền bằng Policy của Laravel.
+
+## 7. Quản trị Filament
+
+- Đường dẫn admin lấy từ `.env` `ADMIN_PATH` (mặc định `quan-tri`), không dùng `/admin`. Giao diện admin tiếng Việt.
+- Mọi trường dịch nằm trong **Tabs "Tiếng Việt" / "English"** trên cùng một form. Viết một helper/trait dùng chung để load/lưu bản dịch Astrotomic cho mọi Resource.
+- Slug tự sinh khi gõ tên (chỉ khi slug còn trống), sửa được.
+- Nhóm menu: **Sản phẩm** (Danh mục, Sản phẩm, Thuộc tính), **Nội dung** (Bài viết, Danh mục tin, Trang, FAQ, Tài liệu), **Khách hàng** (Lead), **Hệ thống** (Cài đặt, Redirect, Người dùng).
+- Form sản phẩm gồm 3 khu vực:
+  - **Thông tin chung**: danh mục, mã, tab Việt/Anh cho tên, slug, mô tả, SEO; nổi bật, bật/tắt.
+  - **Gallery**: upload nhiều ảnh một lần, kéo-thả sắp xếp, chọn ảnh đại diện, alt Việt/Anh.
+  - **Thuộc tính**: Repeater, nút "+" thêm dòng; mỗi dòng = Select thuộc tính + ô giá trị tiếng Việt (bắt buộc) + ô giá trị tiếng Anh (tùy chọn); thuộc tính đã chọn không hiện lại ở dòng khác; Select có nút tạo thuộc tính mới ngay tại chỗ; kéo-thả sắp xếp.
+- Lead: lọc theo ngôn ngữ, loại, trạng thái, người phụ trách, khoảng ngày; badge số lead mới; `sales_vi` chỉ thấy lead `vi`, `sales_export` chỉ thấy lead `en`; xuất CSV.
+- Dashboard: lead mới theo ngày, theo loại, theo ngôn ngữ.
+- Cài đặt: một trang Filament dạng form (không phải bảng CRUD).
+
+## 8. Form & lead (public — làm sau admin)
+
+- Form Việt: báo giá, đăng ký đại lý. Form Anh: RFQ xuất khẩu, xin mẫu, OEM.
+- Validate phía server, honeypot, rate limit; CAPTCHA chỉ bật khi bị spam. Có checkbox đồng ý chính sách bảo mật.
+- Lưu lead vào database trước, gửi email thông báo qua queue; lỗi email không làm mất lead. Trang cảm ơn riêng từng form.
+
+## 9. SEO kỹ thuật + AI (làm sau admin)
+
+- JSON-LD: Organization, LocalBusiness (bản vi), Product, BreadcrumbList, FAQPage, Article. Không điền giá/đánh giá giả.
+- OG/Twitter Card riêng từng ngôn ngữ; ảnh WebP, responsive, lazy-load, alt song ngữ; 404 song ngữ.
+- robots.txt cho phép GPTBot, OAI-SearchBot, ChatGPT-User, ClaudeBot, PerplexityBot, Google-Extended; admin bảo vệ bằng đăng nhập + noindex. `llms.txt` ở thư mục gốc.
+- GA4 + sự kiện: click_call, click_zalo, click_whatsapp, submit_quote, submit_dealer, submit_rfq, download_catalog.
+- Core Web Vitals tốt trên mobile; cache trang public (trừ `/` và trang có form).
+- Nội dung dễ trích dẫn: mở đầu trả lời thẳng, H2/H3 dạng câu hỏi, bảng thông số bằng HTML thật.
+
+## 10. Lộ trình — giai đoạn ADMIN, chia module
+
+Mỗi module chỉ tạo đúng migration/model/màn hình của module đó (database tạo dần). **Chỉ làm module chủ dự án yêu cầu**, xong thì dừng lại chờ kiểm tra; không tự làm module tiếp theo.
+
+| # | Module | Nội dung | Tiêu chí kiểm tra |
+|---|---|---|---|
+| 0 | Khởi tạo dự án | Kiểm tra PHP/extension, tạo Laravel 13 trong thư mục hiện tại, MySQL, Filament 5, Git, `ADMIN_PATH=quan-tri`, admin tiếng Việt, tài khoản admin | Đăng nhập được `/quan-tri` |
+| 1 | Cài đặt chung | Trang form settings: tên công ty Việt/Anh, hotline, Zalo, WhatsApp, email, địa chỉ, GA4 | Lưu xong tải lại vẫn còn |
+| 2 | Danh mục sản phẩm | Khung song ngữ dùng chung (trait/helper Tabs Việt/Anh, slug tự sinh) + Resource danh mục | Slug tự sinh không dấu, trùng slug báo lỗi |
+| 3 | Thuộc tính | Resource thuộc tính, tên Việt/Anh, sắp xếp | Thêm được Chất liệu, Size… |
+| 4 | Sản phẩm — thông tin chung | Resource sản phẩm, lọc theo danh mục | Thêm/sửa/xóa, lọc đúng |
+| 5 | Sản phẩm — gallery | Upload nhiều ảnh, WebP, sắp xếp, ảnh đại diện, alt | File lưu .webp, đổi thứ tự được |
+| 6 | Sản phẩm — thuộc tính | Repeater thuộc tính như mục 7 | Size = 18mm, không chọn trùng |
+| 7 | Danh mục tin tức | Cha/con, Việt/Anh | Hiển thị đúng cây |
+| 8 | Bài viết | Nội dung, ảnh bìa, ngày đăng, SEO, sản phẩm liên quan | Viết bài 2 ngôn ngữ |
+| 9 | Trang tĩnh | Trang hệ thống theo `key` | Sửa được từng trang |
+| 10 | FAQ | Gắn trang/sản phẩm/danh mục | Hiện đúng chỗ gắn |
+| 11 | Tài liệu | Catalogue/spec sheet theo ngôn ngữ | Upload PDF, tải được |
+| 12 | Lead | Danh sách (seed mẫu), lọc, trạng thái, ghi chú, badge, CSV | Lọc đúng, CSV mở được Excel |
+| 13 | Người dùng & phân quyền | admin / sales_vi / sales_export | Sale chỉ thấy lead đúng ngôn ngữ |
+| 14 | Redirect | Thủ công + tự 301 khi đổi slug | Đổi slug sinh dòng redirect |
+| 15 | Dashboard | Thống kê lead, sản phẩm, bài viết | Số liệu khớp |
+
+Sau giai đoạn admin (chưa làm khi chưa được yêu cầu): route `{locale}` + giao diện public → form & lead → SEO/sitemap/schema/robots/llms.txt → tự chuyển ngôn ngữ theo Cloudflare → deploy.
+
+Thư mục dự án: `C:\xampp\htdocs\smacus`. Database đề xuất: `smacus`.
+
+## 11. Cách làm việc
+
+- Trước mỗi bước: nói ngắn sẽ làm gì. Sau mỗi bước: chạy `php artisan migrate:fresh --seed` hoặc lệnh kiểm tra phù hợp, báo kết quả, hướng dẫn chủ dự án mở trình duyệt kiểm tra, rồi đề nghị commit.
+- Không xóa database hay chạy lệnh phá hủy dữ liệu thật mà không hỏi.
+- Gặp lỗi môi trường (thiếu extension, sai PATH) thì giải thích và hướng dẫn sửa, không tự đổi stack.
