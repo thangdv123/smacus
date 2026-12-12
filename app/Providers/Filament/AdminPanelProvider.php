@@ -32,6 +32,15 @@ class AdminPanelProvider extends PanelProvider
             ->id('admin')
             ->path(config('app.admin_path'))
             ->login()
+            // Chuông thông báo (lead mới…), tự kiểm tra mỗi 30 giây.
+            ->databaseNotifications()
+            ->databaseNotificationsPolling('30s')
+            // Route cần đăng nhập admin: tải file khách gửi kèm lead.
+            ->authenticatedRoutes(function (): void {
+                \Illuminate\Support\Facades\Route::get('lead-attachments/{attachment}', \App\Http\Controllers\LeadAttachmentDownloadController::class)
+                    ->whereNumber('attachment')
+                    ->name('lead-attachments.download');
+            })
             ->colors([
                 'primary' => Color::Amber,
             ])

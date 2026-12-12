@@ -84,6 +84,7 @@ Quy ước chung: bảng chính chứa dữ liệu dùng chung hai ngôn ngữ; 
 - `leads`: `locale`, `type` (quote / dealer / export_rfq / sample / oem), `status` (new / contacted / quoted / won / lost / spam), `assigned_to`, `notes`, `name`, `company`, `company_website`, `phone`, `email`, `country`, `province_state`, `product_id` nullable, `product_interest`, `quantity`, `destination_port`, `incoterm`, `message`, `attachments` (bảng phụ `lead_attachments`), `consent`, `source_url`, `referrer`, `utm_source`, `utm_medium`, `utm_campaign`, `gclid`, `ip`, `user_agent`, `quoted_at` (tự ghi khi chuyển sang `quoted`).
   - Nhãn trạng thái trong admin: new = **Mới**, contacted = **Đã liên hệ**, quoted = **Đã gửi báo giá**, won = **Chốt đơn**, lost = **Không thành công**, spam = **Spam**.
   - Yêu cầu báo giá từ form public là lead `type = quote` (xem mục 8a).
+  - Đã làm (Module 12): enum `App\Enums\LeadStatus` / `LeadType` (nhãn tiếng Việt); `lead_attachments` (disk `local` riêng tư, tải qua route admin `filament.admin.lead-attachments.download`, KHÔNG vào thư viện media); tạo lead → `Lead::notifyAdmins()` ghi thông báo chuông ngay (`notifyNow`, không qua queue); `quoted_at` tự ghi khi chuyển sang `quoted`; CSV UTF-8 BOM, SĐT dạng `="0..."` để Excel giữ số 0. Seeder mẫu: `DemoLeadSeeder` / `RemoveDemoLeadSeeder`.
 - `users`: thêm cột `role` (admin / sales_vi / sales_export). Phân quyền bằng Policy của Laravel.
 
 ## 7. Quản trị Filament

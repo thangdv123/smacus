@@ -1,0 +1,111 @@
+<?php
+
+namespace App\Models;
+
+use App\Enums\LeadStatus;
+use App\Enums\LeadType;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+
+/**
+ * Lead từ các form public (báo giá, đại lý, RFQ, xin mẫu, OEM) hoặc nhân viên nhập tay.
+ * Không gửi email — chỉ thông báo trong admin (badge + chuông Filament).
+ */
+class Lead extends Model
+{
+    /** Tắt thông báo chuông (dùng cho seeder dữ liệu mẫu). */
+    public static bool $muteNotifications = false;
+
+    protected $fillable = [
+        'locale', 'type', 'status', 'assigned_to', 'notes',
+        'name', 'company', 'company_website', 'phone', 'email', 'country', 'province_state',
+        'product_id', 'product_interest', 'quantity', 'destination_port', 'incoterm', 'message', 'consent',
+        'source_url', 'referrer', 'utm_source', 'utm_medium', 'utm_campaign', 'gclid', 'ip', 'user_agent',
+        'quoted_at',
+    ];
+
+    protected function casts(): array
+    {
+        return [
+            'type' => LeadType::class,
+            'status' => LeadStatus::class,
+            'consent' => 'boolean',
+            'quoted_at' => 'datetime',
+        ];
+    }
+
+    protected static function booted(): void
+    {
+        // Chuyển sang "Đã gửi báo giá" thì ghi thời điểm (lần đầu).
+        static::saving(function (Lead $lead): void {
+            if ($lead->status === LeadStatus::Quoted && $lead->quoted_at === null) {
+                $lead->quoted_at = now();
+            }
+        });
+
+        // Xóa lead thì xóa luôn file đính kèm trên đĩa.
+        static::deleting(fn (Lead $lead) => $lead->attachments()->get()->each->delete());
+
+        static::created(function (Lead $lead): void {
+            if (! self::$muteNotifications) {
+                $lead->notifyAdmins();
+            }
+        });
+    }
+
+    public function assignee(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'assigned_to');
+    }
+
+    public function product(): BelongsTo
+    {
+        return $this->belongsTo(Product::class)->withTrashed();
+    }
+
+    public function attachments(): HasMany
+    {
+        return $this->hasMany(LeadAttachment::class);
+    }
+
+    public function markQuoted(): void
+    {
+        $this->status = LeadStatus::Quoted;
+        $this->save();
+    }
+
+    public static function newCount(): int
+    {
+        return static::query()->where('status', LeadStatus::New)->count();
+    }
+
+    /**
+     * Thông báo chuông Filament cho người dùng admin (Module 13 sẽ lọc theo vai trò / ngôn ngữ).
+     */
+    public function notifyAdmins(): void
+    {
+        $users = User::query()->get();
+
+        if ($users->isEmpty()) {
+            return;
+        }
+
+        $notification = \Filament\Notifications\Notification::make()
+            ->title('Lead mới: '.$this->type->getLabel())
+            ->body($this->name.($this->phone ? ' · '.$this->phone : '').' · '.strtoupper($this->locale))
+            ->icon('heroicon-o-inbox-arrow-down')
+            ->iconColor('warning')
+            ->actions([
+                \Filament\Actions\Action::make('view')
+                    ->label('Xem lead')
+                    ->url(\App\Filament\Resources\Leads\LeadResource::getUrl('edit', ['record' => $this], panel: 'admin'))
+                    ->markAsRead(),
+            ]);
+
+        // Ghi ngay (notifyNow), không qua hàng đợi: chuông hiện lead mới mà không cần queue worker.
+        foreach ($users as $user) {
+            $user->notifyNow($notification->toDatabase());
+        }
+    }
+}
