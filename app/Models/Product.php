@@ -68,4 +68,10 @@ class Product extends Model implements TranslatableContract
     {
         return $this->belongsToMany(Post::class);
     }
+
+    /** Catalogue / spec sheet gắn với sản phẩm. */
+    public function documents(): HasMany
+    {
+        return $this->hasMany(Document::class)->orderBy("sort_order");
+    }
 }
