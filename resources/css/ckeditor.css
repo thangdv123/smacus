@@ -1,0 +1,48 @@
+/* CKEditor trong admin Filament. Tailwind (preflight) reset h2, ul, table… nên định dạng lại. */
+.fi-ckeditor { --ck-border-radius: .5rem; --ck-z-default: 30; --ck-z-panel: 40; }
+.fi-ckeditor .ck.ck-editor { width: 100%; }
+.fi-ckeditor .ck-editor__editable_inline { min-height: 320px; max-height: 70vh; padding: 0 1rem; }
+.fi-ckeditor .ck.ck-toolbar { border-top-left-radius: .5rem; border-top-right-radius: .5rem; }
+
+.fi-ckeditor .ck-content { font-size: .9375rem; line-height: 1.65; color: #111827; }
+.fi-ckeditor .ck-content p { margin: .75em 0; }
+.fi-ckeditor .ck-content h2 { font-size: 1.5em; font-weight: 700; margin: 1.1em 0 .5em; }
+.fi-ckeditor .ck-content h3 { font-size: 1.25em; font-weight: 700; margin: 1em 0 .5em; }
+.fi-ckeditor .ck-content h4 { font-size: 1.1em; font-weight: 600; margin: 1em 0 .5em; }
+.fi-ckeditor .ck-content ul { list-style: disc; padding-left: 1.5em; margin: .75em 0; }
+.fi-ckeditor .ck-content ol { list-style: decimal; padding-left: 1.5em; margin: .75em 0; }
+.fi-ckeditor .ck-content a { color: #2563eb; text-decoration: underline; }
+.fi-ckeditor .ck-content blockquote { border-left: 4px solid #d1d5db; padding-left: 1em; margin: 1em 0; color: #4b5563; font-style: italic; }
+.fi-ckeditor .ck-content hr { margin: 1.25em 0; border-top: 1px solid #d1d5db; }
+.fi-ckeditor .ck-content .table table { border-collapse: collapse; }
+.fi-ckeditor .ck-content .table td, .fi-ckeditor .ck-content .table th { border: 1px solid #d1d5db; padding: .4em .6em; }
+.fi-ckeditor .ck-content .table th { background: #f3f4f6; font-weight: 600; }
+.fi-ckeditor .ck-content img { max-width: 100%; height: auto; }
+
+/* Chế độ tối của Filament */
+.dark .fi-ckeditor {
+    --ck-color-base-background: #18181b;
+    --ck-color-base-foreground: #27272a;
+    --ck-color-base-border: #3f3f46;
+    --ck-color-text: #e4e4e7;
+    --ck-color-toolbar-background: #27272a;
+    --ck-color-toolbar-border: #3f3f46;
+    --ck-color-button-default-hover-background: #3f3f46;
+    --ck-color-button-on-background: #3f3f46;
+    --ck-color-button-on-hover-background: #52525b;
+    --ck-color-dropdown-panel-background: #27272a;
+    --ck-color-dropdown-panel-border: #3f3f46;
+    --ck-color-input-background: #18181b;
+    --ck-color-input-border: #3f3f46;
+    --ck-color-input-text: #e4e4e7;
+    --ck-color-panel-background: #27272a;
+    --ck-color-panel-border: #3f3f46;
+    --ck-color-list-background: #27272a;
+    --ck-color-list-button-hover-background: #3f3f46;
+    --ck-color-labeled-field-label-background: #27272a;
+}
+.dark .fi-ckeditor .ck-content { color: #e4e4e7; }
+.dark .fi-ckeditor .ck-content .table td, .dark .fi-ckeditor .ck-content .table th { border-color: #52525b; }
+.dark .fi-ckeditor .ck-content .table th { background: #27272a; }
+.dark .fi-ckeditor .ck-content blockquote { border-color: #52525b; color: #a1a1aa; }
+.dark .fi-ckeditor .ck-content a { color: #60a5fa; }

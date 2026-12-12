@@ -91,6 +91,7 @@ Quy ước chung: bảng chính chứa dữ liệu dùng chung hai ngôn ngữ; 
 - Đường dẫn admin lấy từ `.env` `ADMIN_PATH` (mặc định `quan-tri`), không dùng `/admin`. Giao diện admin tiếng Việt.
 - Mọi trường dịch nằm trong **Tabs "Tiếng Việt" / "English"** trên cùng một form. Viết một helper/trait dùng chung để load/lưu bản dịch Astrotomic cho mọi Resource.
 - Slug tự sinh khi gõ tên (chỉ khi slug còn trống), sửa được.
+- Nội dung dài (mô tả chi tiết sản phẩm, nội dung bài viết…) dùng field `App\Filament\Forms\Components\CkEditor` (CKEditor 5 bản GPL, cài qua npm, build bằng Vite: `resources/js/ckeditor.js`, cần `npm run build`). Ảnh trong nội dung chèn bằng nút "Chèn ảnh từ thư viện" (popup media chung), lưu đường dẫn tương đối `/uploads/…`. Có màu chữ / màu nền chữ (style inline) và cỡ chữ (class `text-small`, `text-big`, `text-huge`): giao diện public cần CSS cho các class này. Khi hiển thị public phải lọc HTML (chống XSS) nhưng giữ lại các style/class trên.
 - Nhóm menu: **Sản phẩm** (Danh mục, Sản phẩm, Thuộc tính), **Nội dung** (Bài viết, Danh mục tin, Trang, FAQ, Tài liệu, Thư viện media), **Khách hàng** (Lead), **Hệ thống** (Cài đặt, Redirect, Người dùng).
 - Form sản phẩm gồm 3 khu vực:
   - **Thông tin chung**: danh mục, mã, tab Việt/Anh cho tên, slug, mô tả, SEO; nổi bật, bật/tắt.

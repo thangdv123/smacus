@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Products\Schemas;
 
 use App\Filament\Forms\Components\ProductGallery;
+use App\Filament\Forms\Components\CkEditor;
 use App\Filament\Support\Bilingual;
 use App\Models\Attribute;
 use App\Models\Product;
@@ -10,7 +11,6 @@ use App\Models\ProductAttributeValue;
 use App\Models\ProductCategory;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Repeater\TableColumn;
-use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
@@ -79,17 +79,9 @@ class ProductForm
                         ->helperText('1–3 câu, hiện ở danh sách sản phẩm và đầu trang chi tiết.')
                         ->rows(3)
                         ->maxLength(500),
-                    RichEditor::make('description')
+                    CkEditor::make('description')
                         ->label('Mô tả chi tiết')
-                        ->helperText('Có thể chèn bảng thông số. Ảnh sản phẩm thêm ở phần Gallery.')
-                        ->toolbarButtons([
-                            ['bold', 'italic', 'underline', 'link'],
-                            ['h2', 'h3'],
-                            ['bulletList', 'orderedList', 'blockquote'],
-                            ['table'],
-                            ['undo', 'redo'],
-                        ])
-                        ->fileAttachments(false),
+                        ->helperText('Có thể chèn bảng thông số và ảnh minh họa (nút "Chèn ảnh từ thư viện"). Ảnh chính của sản phẩm thêm ở phần Gallery.'),
                     Bilingual::seo(withOgImage: false),
                     Bilingual::publishedToggle($locale),
                 ]),

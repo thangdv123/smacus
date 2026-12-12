@@ -140,6 +140,10 @@ class Media extends Model implements TranslatableContract
             'name' => $this->displayName(),
             'is_image' => $this->isImage(),
             'extension' => strtoupper(pathinfo($this->filename, PATHINFO_EXTENSION)),
+            // Dùng khi chèn ảnh vào nội dung (CKEditor): bản large, alt tiếng Việt.
+            // Đường dẫn tương đối (/uploads/...) để không phụ thuộc domain khi deploy.
+            'insert_url' => $this->isImage() ? parse_url($this->url('large'), PHP_URL_PATH) : null,
+            'alt' => $this->isImage() ? (string) $this->translate('vi', false)?->alt : null,
         ];
     }
 }

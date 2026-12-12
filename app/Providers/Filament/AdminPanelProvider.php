@@ -42,6 +42,13 @@ class AdminPanelProvider extends PanelProvider
                 'Hệ thống',
             ])
             // Popup thư viện media dùng chung cho mọi ô MediaPicker (render 1 lần, ngoài form)
+            // CKEditor 5 (build bằng Vite: npm run build).
+            ->renderHook(
+                PanelsRenderHook::HEAD_END,
+                fn (): string => Filament::auth()->check()
+                    ? Blade::render("@vite('resources/js/ckeditor.js')")
+                    : '',
+            )
             ->renderHook(
                 PanelsRenderHook::BODY_END,
                 fn (): string => Filament::auth()->check()

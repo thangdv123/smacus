@@ -3,11 +3,11 @@
 namespace App\Filament\Resources\Posts\Schemas;
 
 use App\Filament\Forms\Components\MediaPicker;
+use App\Filament\Forms\Components\CkEditor;
 use App\Filament\Support\Bilingual;
 use App\Models\NewsCategory;
 use App\Models\Product;
 use Filament\Forms\Components\DateTimePicker;
-use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Schemas\Components\Section;
@@ -63,17 +63,9 @@ class PostForm
                         ->helperText('1–3 câu trả lời thẳng nội dung chính, hiện ở danh sách tin.')
                         ->rows(3)
                         ->maxLength(500),
-                    RichEditor::make('content')
+                    CkEditor::make('content')
                         ->label('Nội dung')
-                        ->helperText('Nên dùng tiêu đề H2/H3 dạng câu hỏi; bảng thông số dùng bảng thật.')
-                        ->toolbarButtons([
-                            ['bold', 'italic', 'underline', 'strike', 'link'],
-                            ['h2', 'h3'],
-                            ['bulletList', 'orderedList', 'blockquote'],
-                            ['table'],
-                            ['undo', 'redo'],
-                        ])
-                        ->fileAttachments(false),
+                        ->helperText('Nên dùng tiêu đề H2/H3 dạng câu hỏi; bảng thông số dùng bảng thật. Chèn ảnh bằng nút "Chèn ảnh từ thư viện".'),
                     Bilingual::seo(withOgImage: false),
                     Bilingual::publishedToggle($locale),
                 ]),
