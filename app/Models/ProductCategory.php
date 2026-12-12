@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasFaqs;
 use Astrotomic\Translatable\Contracts\Translatable as TranslatableContract;
 use App\Models\Concerns\HasTree;
 use Astrotomic\Translatable\Translatable;
@@ -11,6 +12,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 class ProductCategory extends Model implements TranslatableContract
 {
+    use HasFaqs;
     use HasTree;
     use SoftDeletes;
     use Translatable;
