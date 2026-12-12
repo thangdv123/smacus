@@ -7,6 +7,7 @@ use Astrotomic\Translatable\Contracts\Translatable as TranslatableContract;
 use Astrotomic\Translatable\Translatable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 /**
@@ -41,5 +42,16 @@ class NewsCategory extends Model implements TranslatableContract
     public function ogImage(): BelongsTo
     {
         return $this->belongsTo(Media::class, 'og_image_id');
+    }
+
+    public function posts(): HasMany
+    {
+        return $this->hasMany(Post::class, 'news_category_id');
+    }
+
+    /** Còn bài viết (kể cả trong thùng rác) thì không được xóa hẳn. */
+    public function hasPosts(): bool
+    {
+        return $this->posts()->withTrashed()->exists();
     }
 }

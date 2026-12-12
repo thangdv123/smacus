@@ -14,8 +14,10 @@ use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Columns\ToggleColumn;
 use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Filters\TrashedFilter;
+use Filament\Notifications\Notification;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Collection;
 
 class NewsCategoriesTable
 {
@@ -86,10 +88,31 @@ class NewsCategoriesTable
             ->toolbarActions([
                 BulkActionGroup::make([
                     DeleteBulkAction::make(),
-                    // Module 8 (Bài viết): chặn xóa hẳn danh mục còn bài viết.
-                    ForceDeleteBulkAction::make(),
+                    ForceDeleteBulkAction::make()
+                        ->before(fn (ForceDeleteBulkAction $action, Collection $records) => self::haltIfHasPosts($action, $records)),
                     RestoreBulkAction::make(),
                 ]),
             ]);
+    }
+
+    /**
+     * Không cho xóa hẳn danh mục còn bài viết (kể cả bài trong thùng rác).
+     *
+     * @param  Collection<int, NewsCategory>  $records
+     */
+    public static function haltIfHasPosts(\Filament\Actions\Action $action, Collection $records): void
+    {
+        $blocked = $records->filter(fn (NewsCategory $category): bool => $category->hasPosts());
+
+        if ($blocked->isEmpty()) {
+            return;
+        }
+
+        Notification::make()->danger()
+            ->title('Không xóa hẳn được')
+            ->body('Còn bài viết trong: '.$blocked->map(fn (NewsCategory $c) => $c->translate('vi')?->name)->join(', ').'. Hãy chuyển bài viết sang danh mục khác trước.')
+            ->send();
+
+        $action->halt();
     }
 }

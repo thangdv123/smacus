@@ -71,12 +71,13 @@ final class Bilingual
         string $foreignKey,
         array $otherFields = [],
         string $nameLabel = 'Tên',
+        string $nameField = 'name',
     ): array {
-        $required = self::requiredWhenFilled($locale, ['name', 'slug', ...$otherFields]);
+        $required = self::requiredWhenFilled($locale, [$nameField, 'slug', ...$otherFields]);
         $localeLabel = self::LOCALES[$locale];
 
         return [
-            TextInput::make('name')
+            TextInput::make($nameField)
                 ->label($nameLabel)
                 ->required($required)
                 ->maxLength(255)

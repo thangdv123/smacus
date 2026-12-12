@@ -72,7 +72,7 @@ Quy ước chung: bảng chính chứa dữ liệu dùng chung hai ngôn ngữ; 
 **Nội dung**
 
 - `news_categories` (+ `_translations`: name, slug, description, seo_title, seo_description, is_published), có `parent_id`, `sort_order`, `is_active`, `og_image_id` (dùng chung VI/EN): Tin tức/News → Kiến thức/Guides, Công trình/Projects, Ứng dụng/Applications (seeder `NewsCategorySeeder`). Danh sách admin hiển thị theo cây (con thụt lề dưới cha).
-- `posts` (+ `_translations`: title, slug, excerpt, content, SEO, is_published): `news_category_id`, `cover_image`, `published_at`. Pivot `post_product` để liên kết nội bộ.
+- `posts` (+ `_translations`: title, slug, excerpt, content, seo_title, seo_description, is_published): `news_category_id` (restrict: không xóa hẳn danh mục còn bài), `cover_image_id` (MediaPicker), `og_image_id` (dùng chung VI/EN, trống thì dùng ảnh bìa), `published_at`. Pivot `post_product` để liên kết nội bộ.
 - `pages` (+ `_translations`): có `key` cố định cho trang hệ thống (about, oem, export, quality, dealer, pricing, privacy…).
 - `faqs` (+ `_translations`: question, answer): quan hệ đa hình `faqable` nullable (gắn vào page / product / category, hoặc FAQ chung).
 - `documents`: `type` (catalogue / spec_sheet), `locale`, `title`, `file_path`, `product_id` nullable, `download_count`.
