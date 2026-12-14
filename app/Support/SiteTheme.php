@@ -1,0 +1,36 @@
+<?php
+
+namespace App\Support;
+
+use App\Models\Setting;
+
+/**
+ * Mẫu giao diện public (chọn ở admin: Giao diện → Mẫu giao diện, lưu settings 'site_theme').
+ * Các mẫu dùng chung bố cục và màu thương hiệu; chỉ khác phần được ghi trong mô tả.
+ * Thêm mẫu mới: thêm vào THEMES rồi xử lý khác biệt trong layout (components/layouts/site.blade.php).
+ */
+class SiteTheme
+{
+    public const SETTING = 'site_theme';
+
+    public const DEFAULT = 'mau-1';
+
+    /** @var array<string, array{0: string, 1: string}> mã => [tên, mô tả] */
+    public const THEMES = [
+        'mau-1' => ['Mẫu 1 — Header xanh navy', 'Header nền xanh navy đậm, logo trắng (git tag mau-1).'],
+        'mau-2' => ['Mẫu 2 — Header trắng', 'Cùng tông màu với Mẫu 1, nhưng header nền trắng và logo màu xanh để logo nổi bật.'],
+    ];
+
+    public static function current(): string
+    {
+        $theme = Setting::get(self::SETTING);
+
+        return isset(self::THEMES[$theme]) ? $theme : self::DEFAULT;
+    }
+
+    /** Header nền sáng (logo màu thường, chữ menu tối). */
+    public static function lightHeader(string $theme): bool
+    {
+        return $theme === 'mau-2';
+    }
+}

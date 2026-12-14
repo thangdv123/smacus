@@ -27,6 +27,9 @@
     $pageNumber = max(1, (int) request()->query('page', 1));
     $canonical = \App\Support\Seo::current().($pageNumber > 1 ? '?page='.$pageNumber : '');
     $ogImage = $seo['image'] ?: \App\Support\Seo::absolute($site['logo']);
+    // Mẫu 2: header nền trắng + logo màu (thường); Mẫu 1: header navy + logo trắng.
+    $lightHeader = \App\Support\SiteTheme::lightHeader($site['theme']);
+    $headerLogo = $lightHeader ? ($site['logo'] ?: $site['logo_dark']) : $site['logo_dark'];
     $isActive = fn (?string $url): bool => $url && ($currentPath === $url || ($url !== '/'.$locale && str_starts_with($currentPath, rtrim($url, '/').'/')));
 @endphp
 <!DOCTYPE html>
@@ -128,17 +131,17 @@
     </div>
 
     {{-- ===== Header ===== --}}
-    <header class="sticky top-0 z-40 bg-ink text-white shadow-md" data-header>
+    <header @class(['sticky top-0 z-40', 'border-b border-neutral-200 bg-white text-ink shadow-sm' => $lightHeader, 'bg-ink text-white shadow-md' => ! $lightHeader]) data-header data-theme="{{ $site['theme'] }}">
         <div class="container-site flex h-[72px] items-center justify-between gap-6 lg:h-[88px]">
             <button type="button" class="-ml-2 p-2 lg:hidden" data-nav-open aria-label="{{ __('site.menu') }}">
                 <x-site.icon name="bars" class="size-7" />
             </button>
 
             <a href="{{ url('/'.$locale) }}" class="flex shrink-0 items-center" aria-label="{{ $site['name'] }}">
-                @if ($site['logo_dark'])
-                    <img src="{{ $site['logo_dark'] }}" alt="{{ $site['name'] }}" class="h-12 w-auto lg:h-16">
+                @if ($headerLogo)
+                    <img src="{{ $headerLogo }}" alt="{{ $site['name'] }}" class="h-12 w-auto lg:h-16">
                 @else
-                    <span class="font-display text-3xl font-bold uppercase tracking-[0.12em] text-white lg:text-4xl">{{ $site['brand'] }}</span>
+                    <span @class(['font-display text-3xl font-bold uppercase tracking-[0.12em] lg:text-4xl', 'text-brand-dark' => $lightHeader, 'text-white' => ! $lightHeader])>{{ $site['brand'] }}</span>
                 @endif
             </a>
 
@@ -148,8 +151,9 @@
                     @foreach ($site['header_menu'] as $item)
                         <li class="group/l1 relative">
                             <a href="{{ $item['url'] }}" @if ($item['new_tab']) target="_blank" rel="noopener" @endif
-                               @class(['flex items-center gap-1 px-3 py-8 font-display text-[17px] font-semibold uppercase tracking-wide transition hover:text-brand-light',
-                                       'text-brand-light' => $isActive($item['url'])])>
+                               @class(['flex items-center gap-1 px-3 py-8 font-display text-[17px] font-semibold uppercase tracking-wide transition',
+                                       $lightHeader ? 'hover:text-brand' : 'hover:text-brand-light',
+                                       ($lightHeader ? 'text-brand' : 'text-brand-light') => $isActive($item['url'])])>
                                 {{ $item['label'] }}
                                 @if ($item['children'])
                                     <x-site.icon name="chevron-down" class="size-3" />
@@ -190,7 +194,7 @@
             <div class="flex items-center gap-1 text-sm font-semibold uppercase lg:hidden">
                 @foreach ($languages as $code => $label)
                     <a href="{{ route('language.switch', ['locale' => $code, 'to' => $alternates[$code]]) }}" hreflang="{{ $code }}"
-                       @class(['rounded px-2 py-1', 'bg-brand text-white' => $code === $locale, 'text-neutral-300' => $code !== $locale])>{{ $code }}</a>
+                       @class(['rounded px-2 py-1', 'bg-brand text-white' => $code === $locale, ($lightHeader ? 'text-neutral-500' : 'text-neutral-300') => $code !== $locale])>{{ $code }}</a>
                 @endforeach
             </div>
         </div>
