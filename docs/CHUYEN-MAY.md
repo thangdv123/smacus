@@ -1,5 +1,30 @@
 # Chuyển dự án Smacus sang máy khác
 
+## Cách khuyên dùng: GitHub + gói dữ liệu riêng
+
+- **Code** nằm ở repo riêng tư `https://github.com/thangdv123/smacus` (remote `origin`, nhánh `main`).
+- **Dữ liệu riêng tư** KHÔNG lên GitHub, chuyển bằng USB / ổ cloud riêng trong gói `smacus-du-lieu-rieng-<ngày>.zip`.
+  Gói gồm: `.env`, `smacus-database.sql`, `public\uploads\`, `storage\app\private\`, `.claude-memory-backup\`.
+
+Trên máy mới (đã cài đủ phần mềm như mục B bên dưới):
+```
+cd C:\xampp\htdocs
+git clone https://github.com/thangdv123/smacus.git
+```
+Sau đó:
+1. Giải nén gói dữ liệu riêng **chồng vào** `C:\xampp\htdocs\smacus` (gói có sẵn thư mục `smacus\` bên trong).
+2. Chạy `powershell -ExecutionPolicy Bypass -File scripts\khoi-phuc.ps1`.
+3. Mở Claude Code và nói "làm tiếp".
+
+Làm việc hằng ngày giữa nhiều máy:
+- Bắt đầu: `git pull`.
+- Xong việc: commit rồi `git push`.
+- Database và ảnh upload **không** tự đồng bộ. Cần chuyển thì tạo lại gói dữ liệu riêng: nhờ Claude "đóng gói dữ liệu riêng".
+
+---
+
+## Cách cũ: một gói zip đầy đủ (không cần GitHub)
+
 ## A. Trên máy cũ: tạo gói
 
 Gói zip `smacus-chuyen-may-<ngày>.zip` chứa đúng **một thư mục `smacus\`**, gồm:
