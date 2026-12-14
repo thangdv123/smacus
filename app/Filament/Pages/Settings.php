@@ -2,6 +2,7 @@
 
 namespace App\Filament\Pages;
 
+use App\Filament\Forms\Components\MediaPicker;
 use App\Models\Setting;
 use BackedEnum;
 use Filament\Actions\Action;
@@ -26,10 +27,11 @@ use UnitEnum;
 class Settings extends Page
 {
     /** Các key có giá trị riêng cho từng ngôn ngữ. */
-    private const TRANSLATABLE_KEYS = ['company_name', 'address'];
+    private const TRANSLATABLE_KEYS = ['company_name', 'address', 'working_hours', 'footer_about', 'slogan_title', 'slogan_subtitle'];
+    // Banner (hero_*, quote_*): trang Giao diện → Banner (App\Filament\Pages\Banners).
 
     /** Các key dùng chung hai ngôn ngữ. */
-    private const SHARED_KEYS = ['hotline', 'zalo', 'whatsapp', 'email', 'ga4_measurement_id'];
+    private const SHARED_KEYS = ['hotline', 'zalo', 'whatsapp', 'email', 'ga4_measurement_id', 'logo_id', 'logo_dark_id', 'facebook_url'];
 
     private const LOCALES = ['vi' => 'Tiếng Việt', 'en' => 'English'];
 
@@ -90,6 +92,11 @@ class Settings extends Page
                                             ->label('Địa chỉ')
                                             ->rows(2)
                                             ->maxLength(500),
+                                        TextInput::make("working_hours.{$locale}")
+                                            ->label('Giờ làm việc')
+                                            ->placeholder($locale === 'vi' ? 'Ví dụ: 8:00 – 17:00 (Thứ 2 – Thứ 7)' : 'e.g. 8:00 AM – 5:00 PM (Mon – Sat, GMT+7)')
+                                            ->helperText('Hiện trên thanh trên cùng của website.')
+                                            ->maxLength(100),
                                     ]),
                             )->values()->all()),
                     ]),
@@ -112,11 +119,50 @@ class Settings extends Page
                             ->helperText('Định dạng quốc tế, chỉ gồm dấu + và chữ số, ví dụ +84901234567.')
                             ->regex('/^\+[1-9]\d{6,14}$/')
                             ->validationMessages(['regex' => 'Nhập theo định dạng quốc tế, ví dụ +84901234567.']),
+                        TextInput::make('facebook_url')
+                            ->label('Trang Facebook')
+                            ->url()
+                            ->placeholder('https://facebook.com/...')
+                            ->maxLength(255),
                         TextInput::make('email')
                             ->label('Email')
                             ->email()
                             ->validationMessages(['email' => 'Email không hợp lệ.'])
                             ->maxLength(255),
+                    ]),
+
+                Section::make('Giao diện website')
+                    ->description('Logo. Ảnh banner và slide: menu Giao diện → Banner / Slide banner.')
+                    ->schema([
+                        MediaPicker::make('logo_id')
+                            ->label('Logo (bản màu, dùng trên nền sáng)')
+                            ->helperText('Ảnh nền trong suốt (PNG/WebP). Dùng cho chia sẻ mạng xã hội, Google.'),
+                        MediaPicker::make('logo_dark_id')
+                            ->label('Logo nền tối (chữ trắng)')
+                            ->helperText('Hiện trên header và footer (nền xanh đậm). Trống thì dùng logo bản màu.'),
+                    ]),
+
+                Section::make('Trang chủ: slogan, giới thiệu chân trang')
+                    ->description('Mục nào để trống thì khu đó tự ẩn (hoặc dùng câu mặc định).')
+                    ->collapsible()
+                    ->schema([
+                        Tabs::make('Trang chủ')
+                            ->tabs(collect(self::LOCALES)->map(
+                                fn (string $label, string $locale): Tab => Tab::make($label)
+                                    ->schema([
+                                        TextInput::make("slogan_title.{$locale}")
+                                            ->label('Slogan — dòng 1')
+                                            ->helperText('Viết phần muốn tô màu trong dấu * *. Ví dụ: Hãy cho chúng tôi biết *nhu cầu của bạn*')
+                                            ->maxLength(150),
+                                        TextInput::make("slogan_subtitle.{$locale}")
+                                            ->label('Slogan — dòng 2 (chữ viết tay)')
+                                            ->maxLength(150),
+                                        Textarea::make("footer_about.{$locale}")
+                                            ->label('Giới thiệu ngắn ở chân trang')
+                                            ->rows(3)
+                                            ->maxLength(500),
+                                    ]),
+                            )->values()->all()),
                     ]),
 
                 Section::make('Theo dõi')

@@ -44,6 +44,7 @@ class AdminPanelProvider extends PanelProvider
             ->navigationGroups([
                 'Sản phẩm',
                 'Nội dung',
+                'Giao diện',
                 'Khách hàng',
                 'Hệ thống',
             ])

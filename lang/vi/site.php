@@ -1,0 +1,48 @@
+<?php
+
+// Chuỗi cố định của giao diện public (bản tiếng Việt).
+return [
+    'phone' => 'Điện thoại',
+    'email' => 'Email',
+    'working_hours' => 'Giờ làm việc',
+    'address' => 'Địa chỉ',
+    'language' => 'Ngôn ngữ',
+    'languages' => ['vi' => 'Tiếng Việt', 'en' => 'English'],
+    'menu' => 'Menu',
+    'close' => 'Đóng',
+    'get_quote' => 'Nhận báo giá',
+    'call' => 'Gọi ngay',
+    'zalo' => 'Zalo',
+    'whatsapp' => 'WhatsApp',
+    'view_products' => 'Xem sản phẩm',
+    'view_all' => 'Xem tất cả',
+    'view_detail' => 'Xem chi tiết',
+    'read_more' => 'Đọc tiếp',
+    'all' => 'Tất cả',
+    'home' => [
+        'steps' => ['Quy trình', 'làm việc cùng :brand'],
+        'categories' => ['Danh mục', 'sản phẩm'],
+        'showcase' => ['Sản phẩm', 'tiêu biểu'],
+        'more_products' => 'Sản phẩm khác',
+        'projects' => ['Công trình', 'thực tế'],
+        'news' => ['Tin tức', '& kiến thức'],
+        'partners' => ['Đối tác', 'chiến lược'],
+        'testimonials' => ['Khách hàng nói gì', 'về :brand'],
+        'quote_title' => 'Nhận báo giá',
+        'quote_text' => 'Gửi yêu cầu, đội ngũ kinh doanh sẽ liên hệ lại với bạn.',
+        'quote_button' => 'Đăng ký nhận báo giá',
+    ],
+    'footer' => [
+        'links' => 'Liên kết',
+        'products' => 'Sản phẩm',
+        'contact' => 'Liên hệ',
+        'rights' => 'Bảo lưu mọi quyền.',
+        'latest_posts' => 'Bài viết mới',
+        'view_more' => 'Xem thêm',
+    ],
+    'not_found' => [
+        'title' => 'Không tìm thấy trang',
+        'text' => 'Trang bạn tìm không tồn tại hoặc đã được chuyển đi.',
+        'back' => 'Về trang chủ',
+    ],
+];

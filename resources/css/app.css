@@ -5,7 +5,96 @@
 @source '../**/*.blade.php';
 @source '../**/*.js';
 
+/* Giao diện public — tông màu theo logo Smacus (xanh navy #193c6a), bố cục theo trang tham khảo chủ dự án gửi. */
 @theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
-        'Segoe UI Symbol', 'Noto Color Emoji';
+    --font-sans: 'Roboto', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji';
+    --font-display: 'Barlow Condensed', 'Roboto Condensed', ui-sans-serif, system-ui, sans-serif;
+
+    --font-script: 'Dancing Script', cursive;
+
+    /* brand: màu nhấn (nút, chữ tô màu); brand-dark: navy của logo; ink: nền tối */
+    --color-brand: #2b7fd4;
+    --color-brand-dark: #193c6a;
+    --color-brand-light: #6aaef0;
+    --color-ink: #10264a;
+    --color-ink-soft: #163362;
+    --color-topbar: #0b1b36;
+    --color-paper: #eef2f8;
+}
+
+@layer base {
+    html {
+        -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+        @apply bg-white font-sans text-[15px] leading-relaxed text-neutral-700 antialiased;
+    }
+
+    h1, h2, h3, h4 {
+        @apply font-display text-ink;
+    }
+
+    [x-cloak] {
+        display: none !important;
+    }
+}
+
+@layer components {
+    .container-site {
+        @apply mx-auto w-full max-w-[1200px] px-4 sm:px-6;
+    }
+
+    /* Tiêu đề section: phần nhấn màu + phần chữ đậm, in hoa. */
+    .section-title {
+        @apply font-display text-[26px] font-semibold uppercase leading-tight tracking-wide sm:text-[32px];
+    }
+
+    .btn-brand {
+        @apply inline-flex items-center justify-center gap-2 rounded px-5 py-2.5 font-display text-[17px] font-semibold uppercase tracking-wide transition bg-brand text-white hover:bg-brand-dark;
+    }
+
+    .btn-outline-light {
+        @apply inline-flex items-center justify-center gap-2 rounded px-5 py-2.5 font-display text-[17px] font-semibold uppercase tracking-wide transition border border-white/70 text-white hover:border-brand-light hover:text-brand-light;
+    }
+
+    /* Nội dung soạn bằng CKEditor (mô tả sản phẩm, bài viết…). */
+    .rich-content {
+        @apply leading-7 text-neutral-700;
+    }
+    .rich-content h2 { @apply mt-8 mb-3 text-2xl font-semibold; }
+    .rich-content h3 { @apply mt-6 mb-2 text-xl font-semibold; }
+    .rich-content h4 { @apply mt-5 mb-2 text-lg font-semibold; }
+    .rich-content p { @apply my-3; }
+    .rich-content a { @apply text-brand-dark underline; }
+    .rich-content ul { @apply my-3 list-disc pl-6; }
+    .rich-content ol { @apply my-3 list-decimal pl-6; }
+    .rich-content blockquote { @apply my-4 border-l-4 border-brand bg-paper px-4 py-2 italic; }
+    .rich-content img { @apply my-4 h-auto max-w-full rounded; }
+    .rich-content figure.table { @apply my-4 overflow-x-auto; }
+    .rich-content table { @apply w-full border-collapse text-sm; }
+    .rich-content th, .rich-content td { @apply border border-neutral-300 px-3 py-2 text-left align-top; }
+    .rich-content th { @apply bg-paper font-semibold; }
+    .rich-content hr { @apply my-6 border-neutral-200; }
+    .rich-content .text-small { font-size: 0.85em; }
+    .rich-content .text-big { font-size: 1.4em; }
+    .rich-content .text-huge { font-size: 1.8em; }
+    .rich-content .media iframe, .rich-content iframe { @apply aspect-video h-auto w-full; }
+}
+
+/* Ẩn thanh cuộn (băng chuyền, tab) nhưng vẫn cuộn được */
+@utility no-scrollbar {
+    scrollbar-width: none;
+    &::-webkit-scrollbar {
+        display: none;
+    }
+}
+
+/* Slider banner: ảnh phóng chậm + chữ trượt lên khi slide được hiện */
+@keyframes slide-zoom { from { transform: scale(1.08); } to { transform: scale(1); } }
+@keyframes slide-text-in { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
+[data-slide].is-active .slide-zoom { animation: slide-zoom 7s ease-out both; }
+[data-slide].is-active .slide-text { animation: slide-text-in .9s .25s ease-out both; }
+@media (prefers-reduced-motion: reduce) {
+    [data-slide].is-active .slide-zoom, [data-slide].is-active .slide-text { animation: none; }
 }

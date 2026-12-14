@@ -1,0 +1,48 @@
+<?php
+
+// Fixed strings of the public site (English).
+return [
+    'phone' => 'Phone',
+    'email' => 'Email',
+    'working_hours' => 'Working hours',
+    'address' => 'Address',
+    'language' => 'Language',
+    'languages' => ['vi' => 'Tiếng Việt', 'en' => 'English'],
+    'menu' => 'Menu',
+    'close' => 'Close',
+    'get_quote' => 'Request a quote',
+    'call' => 'Call us',
+    'zalo' => 'Zalo',
+    'whatsapp' => 'WhatsApp',
+    'view_products' => 'View products',
+    'view_all' => 'View all',
+    'view_detail' => 'View details',
+    'read_more' => 'Read more',
+    'all' => 'All',
+    'home' => [
+        'steps' => ['How we', 'work with you'],
+        'categories' => ['Product', 'categories'],
+        'showcase' => ['Featured', 'products'],
+        'more_products' => 'More products',
+        'projects' => ['Featured', 'projects'],
+        'news' => ['News', '& guides'],
+        'partners' => ['Our', 'partners'],
+        'testimonials' => ['What customers', 'say about :brand'],
+        'quote_title' => 'Request a quote',
+        'quote_text' => 'Send us your request and our export team will get back to you.',
+        'quote_button' => 'Request a quote',
+    ],
+    'footer' => [
+        'links' => 'Links',
+        'products' => 'Products',
+        'contact' => 'Contact',
+        'rights' => 'All rights reserved.',
+        'latest_posts' => 'Latest news',
+        'view_more' => 'View more',
+    ],
+    'not_found' => [
+        'title' => 'Page not found',
+        'text' => 'The page you are looking for does not exist or has been moved.',
+        'back' => 'Back to home',
+    ],
+];
