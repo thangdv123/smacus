@@ -28,6 +28,7 @@ class AdminPanelProvider extends PanelProvider
             ->default()
             ->id('admin')
             ->path(config('app.admin_path'))
+            ->favicon(asset('favicon-32x32.png'))
             ->login()
             // Chuông thông báo (lead mới…), tự kiểm tra mỗi 30 giây.
             ->databaseNotifications()
