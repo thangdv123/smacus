@@ -108,6 +108,7 @@ class Seo
             'logo' => self::absolute($site['logo']),
             'email' => $site['email'],
             'telephone' => $site['hotline'],
+            'taxID' => $site['tax_code'] ?? null,
             'address' => $site['address'] ? ['@type' => 'PostalAddress', 'streetAddress' => self::plain($site['address']), 'addressCountry' => 'VN'] : null,
             'sameAs' => array_values(array_filter([$site['facebook_url']])),
         ]);

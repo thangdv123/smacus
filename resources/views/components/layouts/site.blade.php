@@ -323,6 +323,7 @@
                 <p class="mb-4 font-display text-lg font-semibold uppercase tracking-wide text-white">{{ $site['name'] }}</p>
                 <ul class="space-y-3">
                     @if ($site['address'])<li class="flex gap-2"><x-site.icon name="pin" class="mt-0.5 size-4 shrink-0 text-brand-light" /> <span>{!! nl2br(e($site['address'])) !!}</span></li>@endif
+                    @if ($site['tax_code'])<li class="flex gap-2"><x-site.icon name="id-card" class="mt-0.5 size-4 shrink-0 text-brand-light" /> <span>{{ __('site.tax_code') }}: {{ $site['tax_code'] }}</span></li>@endif
                     @if ($site['hotline'])<li class="flex gap-2"><x-site.icon name="phone" class="mt-0.5 size-4 shrink-0 text-brand-light" /> <a href="{{ $site['hotline_href'] }}" class="hover:text-brand-light" data-event="click_call">{{ $site['hotline'] }}</a></li>@endif
                     @if ($site['email'])<li class="flex gap-2"><x-site.icon name="mail" class="mt-0.5 size-4 shrink-0 text-brand-light" /> <a href="mailto:{{ $site['email'] }}" class="hover:text-brand-light">{{ $site['email'] }}</a></li>@endif
                     @if ($site['working_hours'])<li class="flex gap-2"><x-site.icon name="clock" class="mt-0.5 size-4 shrink-0 text-brand-light" /> {{ $site['working_hours'] }}</li>@endif

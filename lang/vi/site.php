@@ -6,6 +6,7 @@ return [
     'email' => 'Email',
     'working_hours' => 'Giờ làm việc',
     'address' => 'Địa chỉ',
+    'tax_code' => 'MST',
     'language' => 'Ngôn ngữ',
     'languages' => ['vi' => 'Tiếng Việt', 'en' => 'English'],
     'menu' => 'Menu',

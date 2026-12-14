@@ -89,7 +89,7 @@ Quy ước chung: bảng chính chứa dữ liệu dùng chung hai ngôn ngữ; 
 
 **Hệ thống**
 
-- `settings`: key / value / `locale` nullable (hotline, Zalo, WhatsApp, email, địa chỉ, tên công ty, mã GA4…).
+- `settings`: key / value / `locale` nullable (hotline, Zalo, WhatsApp, email, mã số thuế `tax_code` — hiện ở trang Liên hệ + footer + JSON-LD taxID, địa chỉ, tên công ty, mã GA4…).
 - `redirects`: `old_url`, `new_url`, `status_code` (301/302), `hits`, `last_hit_at`, `is_auto`, `is_active`, `created_by`. Đổi slug của bản dịch **đã xuất bản** → tự tạo 301 (trait `RedirectsOnSlugChange` trên model `*Translation`, URL theo mẫu `config/public_urls.php` — giao diện public phải dùng cùng mẫu này qua `App\Support\PublicUrl`). Chống chuỗi: lưu A→B mà B→C thì thành A→C, các dòng X→A tự đổi thành X→C; đổi slug quay lại tên cũ thì xóa redirect đang chiếm URL đó. Middleware toàn cục `HandleRedirects` (chỉ GET/HEAD, bỏ qua admin/livewire/uploads, giữ query UTM, đếm lượt). Seeder mẫu: `DemoRedirectSeeder` / `RemoveDemoRedirectSeeder` (đường dẫn cũ chứa `mau-demo`).
 - `leads`: `locale`, `type` (quote / dealer / export_rfq / sample / oem), `status` (new / contacted / quoted / won / lost / spam), `assigned_to`, `notes`, `name`, `company`, `company_website`, `phone`, `email`, `country`, `province_state`, `product_id` nullable, `product_interest`, `quantity`, `destination_port`, `incoterm`, `message`, `attachments` (bảng phụ `lead_attachments`), `consent`, `source_url`, `referrer`, `utm_source`, `utm_medium`, `utm_campaign`, `gclid`, `ip`, `user_agent`, `quoted_at` (tự ghi khi chuyển sang `quoted`).
   - Nhãn trạng thái trong admin: new = **Mới**, contacted = **Đã liên hệ**, quoted = **Đã gửi báo giá**, won = **Chốt đơn**, lost = **Không thành công**, spam = **Spam**.

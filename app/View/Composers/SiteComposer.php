@@ -55,6 +55,7 @@ class SiteComposer
             'hotline' => $hotline,
             'hotline_href' => $hotline ? 'tel:'.preg_replace('/[^\d+]/', '', $hotline) : null,
             'email' => Setting::get('email'),
+            'tax_code' => Setting::get('tax_code'),
             'address' => Setting::get('address', $locale),
             'working_hours' => Setting::get('working_hours', $locale),
             // Zalo: số VN 0xxx → zalo.me/0xxx.

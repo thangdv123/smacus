@@ -6,6 +6,7 @@ return [
     'email' => 'Email',
     'working_hours' => 'Working hours',
     'address' => 'Address',
+    'tax_code' => 'Tax ID',
     'language' => 'Language',
     'languages' => ['vi' => 'Tiếng Việt', 'en' => 'English'],
     'menu' => 'Menu',

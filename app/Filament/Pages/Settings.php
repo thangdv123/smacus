@@ -31,7 +31,7 @@ class Settings extends Page
     // Banner (hero_*, quote_*): trang Giao diện → Banner (App\Filament\Pages\Banners).
 
     /** Các key dùng chung hai ngôn ngữ. */
-    private const SHARED_KEYS = ['hotline', 'zalo', 'whatsapp', 'email', 'ga4_measurement_id', 'logo_id', 'logo_dark_id', 'facebook_url'];
+    private const SHARED_KEYS = ['hotline', 'zalo', 'whatsapp', 'email', 'tax_code', 'ga4_measurement_id', 'logo_id', 'logo_dark_id', 'facebook_url'];
 
     private const LOCALES = ['vi' => 'Tiếng Việt', 'en' => 'English'];
 
@@ -129,6 +129,11 @@ class Settings extends Page
                             ->email()
                             ->validationMessages(['email' => 'Email không hợp lệ.'])
                             ->maxLength(255),
+                        TextInput::make('tax_code')
+                            ->label('Mã số thuế')
+                            ->helperText('Hiện ở trang Liên hệ và chân trang.')
+                            ->regex('/^[0-9]{10}(-[0-9]{3})?$/')
+                            ->validationMessages(['regex' => 'Mã số thuế gồm 10 chữ số (chi nhánh: 10 số-3 số).']),
                     ]),
 
                 Section::make('Giao diện website')
