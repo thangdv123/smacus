@@ -101,7 +101,7 @@ Quy ước chung: bảng chính chứa dữ liệu dùng chung hai ngôn ngữ; 
 - Lead: lọc theo ngôn ngữ, loại, trạng thái, người phụ trách, khoảng ngày; badge số lead mới; `sales_vi` chỉ thấy lead `vi`, `sales_export` chỉ thấy lead `en`; xuất CSV.
   - Trang xem/sửa lead: sửa thông tin khách (họ tên, SĐT, email, công ty…), đổi trạng thái (Mới → Đã liên hệ → Đã gửi báo giá → Chốt đơn / Không thành công / Spam), chọn người phụ trách, ghi chú nội bộ. Hiển thị nguồn (trang gửi form, sản phẩm quan tâm, UTM) chỉ để xem.
   - Nút nhanh trên danh sách và trang sửa: "Đánh dấu đã gửi báo giá" (status = quoted, ghi `quoted_at`).
-- Dashboard: lead mới theo ngày, theo loại, theo ngôn ngữ.
+- Dashboard: lead mới theo ngày, theo loại, theo ngôn ngữ. Đã làm (Module 15): `App\Filament\Pages\Dashboard` có bộ lọc khoảng thời gian (trait `HasDashboardPeriod`); widget trong `app/Filament/Widgets` (thống kê lead, biểu đồ theo ngày tách VI/EN, theo loại, theo trạng thái, lead mới nhất — đều lọc `Lead::visibleTo`, không tính spam trừ biểu đồ trạng thái); widget nội dung (sản phẩm, bài viết, tài liệu, redirect) chỉ admin.
 - Cài đặt: một trang Filament dạng form (không phải bảng CRUD).
 
 ## 8. Form & lead (public — làm sau admin)
