@@ -8,7 +8,7 @@
 - Tiếng Việt: lấy lead đại lý / thợ thi công / công trình trong nước.
 - Tiếng Anh: lấy RFQ từ nhà nhập khẩu, nhà phân phối, khách OEM/private label tại Mỹ.
 - Ra mắt **cả hai ngôn ngữ cùng lúc**.
-- Tên thương hiệu và domain chưa chốt: dùng placeholder `[BRAND]` / `[brand.com]` (đặt trong `.env` / settings, không hard-code).
+- Thương hiệu: **Smacus** (đã chốt). Lấy từ `APP_NAME` (`config('app.name')`) / settings, không hard-code trong code. Domain chưa chốt: dùng placeholder `[brand.com]` (đặt trong `.env` `APP_URL` / settings).
 - KHÔNG tự bịa: tên thương hiệu, thông số sản phẩm, giá, chứng nhận, công suất, MOQ, mã HS, thuế xuất khẩu. Dữ liệu mẫu (seeder) phải ghi rõ tiền tố `[MẪU]` / `[SAMPLE]`. Thiếu dữ liệu thật thì hỏi chủ dự án.
 - Chủ dự án tự code cùng AI: làm từng bước nhỏ, giải thích ngắn gọn, sau mỗi bước báo cách kiểm tra và đề nghị commit Git.
 
@@ -158,6 +158,26 @@ Thư mục dự án: `C:\xampp\htdocs\smacus`. Database đề xuất: `smacus`.
 
 ## 11. Cách làm việc
 
-- Trước mỗi bước: nói ngắn sẽ làm gì. Sau mỗi bước: chạy `php artisan migrate:fresh --seed` hoặc lệnh kiểm tra phù hợp, báo kết quả, hướng dẫn chủ dự án mở trình duyệt kiểm tra, rồi đề nghị commit.
+- Trước mỗi bước: nói ngắn sẽ làm gì. Sau mỗi bước: chạy `php artisan migrate` (KHÔNG `migrate:fresh` — database đã có dữ liệu thật) và script kiểm tra phù hợp, báo kết quả, hướng dẫn chủ dự án mở trình duyệt kiểm tra, rồi đề nghị commit.
 - Không xóa database hay chạy lệnh phá hủy dữ liệu thật mà không hỏi.
 - Gặp lỗi môi trường (thiếu extension, sai PATH) thì giải thích và hướng dẫn sửa, không tự đổi stack.
+
+## 12. Trạng thái hiện tại (cập nhật 14/12/2026) — đọc để làm tiếp
+
+**Giai đoạn ADMIN đã xong: Module 0 → 15** (xem `git log`). Ngoài lộ trình đã làm thêm: CKEditor 5 cho nội dung dài; seeder demo `DemoCatalogSeeder` (4 danh mục `mau-demo-*`, 20 sản phẩm `MAU-*`), `DemoPostSeeder` (15 bài `mau-demo-tin-*`), `DemoLeadSeeder` (15 lead `[MẪU]`/`[SAMPLE]`), `DemoRedirectSeeder` (15 redirect `mau-demo`) — mỗi cái có `Remove…Seeder` tương ứng. Thương hiệu đã chốt: **Smacus**.
+
+**Bước tiếp theo** (khi chủ dự án nói "làm tiếp"): giao diện public — route group `{locale}` `/vi`, `/en` + layout + trang chủ, danh mục, sản phẩm, tin tức, trang tĩnh (mục 5), rồi form yêu cầu báo giá (mục 8a). Trước khi làm, hỏi chủ dự án các câu còn treo:
+- Xác nhận cấu trúc đường dẫn public trong `config/public_urls.php` (đề xuất: `/vi/danh-muc/{slug}`, `/vi/san-pham/{slug}`, `/vi/tin-tuc/chuyen-muc/{slug}`, `/vi/tin-tuc/{slug}`, `/vi/{slug}`; EN: `/en/categories`, `/en/products`, `/en/news/category`, `/en/news`, `/en/{slug}`). Redirect tự động (Module 14) dùng chính file này.
+- Cách viết tên: "Smacus" hay "SMACUS" (logo); domain (`[brand.com]` chưa có); đích `x-default`.
+- Đề xuất chưa trả lời: đổi nhãn toggle "Xuất bản bản English"; cho OG danh mục sản phẩm dùng chung VI/EN như sản phẩm; bỏ trang hệ thống `contact` nếu không cần.
+
+**Dữ liệu thật của chủ dự án — không được xóa/sửa khi test:** user `thang` (admin), sản phẩm SO991 (danh mục "Tấm Nội Thất"), ảnh/PDF trong thư viện media + thư mục Sanpham, Tai-lieu, 5 thuộc tính (Kích thước, Chất liệu, Độ dày, Độ bền, Công nghệ sản xuất), trang Cài đặt.
+
+**Ghi chú kỹ thuật đã rút ra:**
+- Test bằng script PHP độc lập (bootstrap app, `Filament::setCurrentPanel`, `auth()->login`, `Livewire::test`): chụp số lượng trước, chỉ xóa dữ liệu test do script tạo, so lại sau. `Livewire::test` KHÔNG ném lỗi 403/404 → kiểm tra quyền bằng HTTP thật (`app(Http\Kernel)->handle(Request::create(url))`); đổi user thì `auth()->logout(); app('auth')->forgetGuards()`.
+- Thông báo database của Filament mặc định đi qua queue → dùng `$user->notifyNow($notification->toDatabase())`.
+- Astrotomic `deleteTranslations()` nạp lại quan hệ, làm mất thay đổi chưa lưu → dùng `Bilingual::forgetTranslation()`. Không có scope `whereTranslationIn` → dùng `whereHas('translations', …)`.
+- PowerShell: Composer nuốt ký tự `^` → dùng `~X.Y`. Không dùng hàm chỉ có ở PHP 8.4 (vd. `mb_ucfirst`).
+- Sau khi sửa `resources/js/ckeditor.js` hoặc CSS: `npm run build`; sau khi cập nhật Filament / sửa `resources/css/media-library.css`: `php artisan filament:assets`.
+
+**Chuyển máy:** xem `docs/CHUYEN-MAY.md` (gói zip gồm code + `.git` + `.env` + `public/uploads` + file đính kèm lead + bản sao database; khôi phục bằng `scripts/khoi-phuc.ps1`).
