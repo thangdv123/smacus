@@ -90,7 +90,7 @@ class Menu extends Model
                 $children = static::buildTree($byParent, (string) $item->getKey(), $locale, $depth + 1);
 
                 if ($item->show_children) {
-                    $children = [...$children, ...$item->autoChildren($locale)];
+                    $children = [...$children, ...$item->autoChildren($locale, MenuItem::MAX_DEPTH - $depth - 1)];
                 }
             }
 

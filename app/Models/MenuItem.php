@@ -186,7 +186,7 @@ class MenuItem extends Model implements TranslatableContract
      *
      * @return list<array{label: string, url: string, new_tab: bool, type: string, children: array}>
      */
-    public function autoChildren(string $locale): array
+    public function autoChildren(string $locale, int $levels = 1): array
     {
         [$class, $parentId, $type] = match ($this->type) {
             MenuItemType::ProductsIndex => [ProductCategory::class, null, MenuItemType::ProductCategory],
@@ -196,26 +196,46 @@ class MenuItem extends Model implements TranslatableContract
             default => [null, null, null],
         };
 
-        if (! $class) {
+        if (! $class || $levels < 1) {
             return [];
         }
 
-        return $class::query()
-            ->where('parent_id', $parentId)
+        // Nạp cả cây 1 lần, dựng các cấp con trong bộ nhớ.
+        $byParent = $class::query()
             ->with('translations')
             ->orderBy('sort_order')
             ->orderBy('id')
             ->get()
-            ->map(function (Model $category) use ($locale, $type): ?array {
-                $target = static::resolveTarget($category, $locale, $type->urlKey());
+            ->groupBy(fn (Model $c): string => (string) $c->parent_id);
 
-                return $target ? $target + ['new_tab' => false, 'type' => $type->value, 'children' => []] : null;
-            })
-            ->filter()
-            ->values()
-            ->all();
+        $build = function (?int $parent, int $levelsLeft) use (&$build, $byParent, $locale, $type): array {
+            return $byParent->get((string) $parent, collect())
+                ->map(function (Model $category) use ($build, $levelsLeft, $locale, $type): ?array {
+                    $target = static::resolveTarget($category, $locale, $type->urlKey());
+
+                    return $target ? $target + [
+                        'new_tab' => false,
+                        'type' => $type->value,
+                        'children' => $levelsLeft > 1 ? $build($category->getKey(), $levelsLeft - 1) : [],
+                    ] : null;
+                })
+                ->filter()
+                ->values()
+                ->all();
+        };
+
+        $nodes = $build($parentId, $levels);
+
+        // Trang tổng (Sản phẩm / Tin tức) mà chỉ có 1 danh mục gốc (vd. "Tin tức" → Kiến thức, Công trình…):
+        // bỏ danh mục gốc trùng ý với trang tổng, đưa các danh mục con lên luôn.
+        if ($parentId === null && count($nodes) === 1 && $nodes[0]['children']) {
+            $root = $byParent->get('')->first(fn (Model $c): bool => static::resolveTarget($c, $locale, $type->urlKey()) !== null);
+
+            return $build($root->getKey(), $levels);
+        }
+
+        return $nodes;
     }
-
     /**
      * Tên + URL của trang / danh mục / sản phẩm / bài viết nếu đang hiển thị công khai ở ngôn ngữ đó.
      *
