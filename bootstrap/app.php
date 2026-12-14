@@ -11,7 +11,8 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        //
+        // Module 14: redirect 301/302 (chạy trước định tuyến để bắt cả URL không còn route).
+        $middleware->append(\App\Http\Middleware\HandleRedirects::class);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         //

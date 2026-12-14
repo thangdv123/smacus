@@ -91,7 +91,7 @@ final class Bilingual
             self::uniqueInLocale(
                 TextInput::make('slug')
                     ->label('Slug (đường dẫn)')
-                    ->helperText('Tự sinh từ tên khi còn trống, có thể sửa. Chỉ gồm chữ thường không dấu, số và dấu gạch ngang.')
+                    ->helperText('Tự sinh từ tên khi còn trống, có thể sửa. Chỉ gồm chữ thường không dấu, số và dấu gạch ngang. Đổi slug của bản đã xuất bản sẽ tự tạo redirect 301 từ đường dẫn cũ.')
                     ->required($required)
                     ->maxLength(255)
                     ->live(onBlur: true)

@@ -2,10 +2,16 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\RedirectsOnSlugChange;
 use Illuminate\Database\Eloquent\Model;
 
 class PostTranslation extends Model
 {
+    use RedirectsOnSlugChange;
+
+    /** Module 14: đổi slug → tự tạo redirect 301 (xem config/public_urls.php). */
+    protected static string $publicUrlType = 'post';
+
     protected $fillable = [
         'title',
         'slug',

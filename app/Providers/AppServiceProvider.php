@@ -10,6 +10,7 @@ use App\Models\MediaFolder;
 use App\Models\NewsCategory;
 use App\Models\Page;
 use App\Models\Post;
+use App\Models\Redirect;
 use App\Policies\AdminOnlyPolicy;
 use App\Models\Product;
 use App\Models\ProductCategory;
@@ -35,7 +36,7 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         // Module 13: sản phẩm / nội dung chỉ admin. (Lead, User: LeadPolicy, UserPolicy tự nhận theo tên.)
-        foreach ([Product::class, ProductCategory::class, Attribute::class, NewsCategory::class, Post::class, Page::class, Faq::class, Document::class, Media::class, MediaFolder::class] as $model) {
+        foreach ([Product::class, ProductCategory::class, Attribute::class, NewsCategory::class, Post::class, Page::class, Faq::class, Document::class, Media::class, MediaFolder::class, Redirect::class] as $model) {
             Gate::policy($model, AdminOnlyPolicy::class);
         }
 
