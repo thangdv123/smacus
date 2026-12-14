@@ -1,5 +1,5 @@
 {{-- Trang tĩnh (Giới thiệu, Liên hệ, OEM…): tiêu đề, nội dung, FAQ của trang. Trang Liên hệ có thêm khung thông tin. --}}
-<x-layouts.site :title="$title" :description="$metaDescription" :alternates="$alternates" :quote-banner="! $isContact && ! $leadForm">
+<x-layouts.site :seo="$seo ?? []" :title="$title" :description="$metaDescription" :alternates="$alternates" :quote-banner="! $isContact && ! $leadForm">
     <x-site.breadcrumb :items="$breadcrumbs" />
 
     <div @class(['container-site py-10 lg:py-14', 'grid gap-12 lg:grid-cols-[1fr_360px]' => $isContact])>

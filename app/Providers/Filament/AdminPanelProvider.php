@@ -49,6 +49,8 @@ class AdminPanelProvider extends PanelProvider
                 'Khách hàng',
                 'Hệ thống',
             ])
+            // Trang quản trị không cho Google / bot index (robots.txt không ghi đường dẫn admin để khỏi lộ).
+            ->renderHook(PanelsRenderHook::HEAD_START, fn (): string => '<meta name="robots" content="noindex, nofollow">')
             // Popup thư viện media dùng chung cho mọi ô MediaPicker (render 1 lần, ngoài form)
             // CKEditor 5 (build bằng Vite: npm run build).
             ->renderHook(

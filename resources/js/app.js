@@ -127,6 +127,12 @@ document.addEventListener('DOMContentLoaded', () => {
         if (typeof window.gtag === 'function') window.gtag('event', name, params);
     };
 
+    // Sự kiện GA4 khi bấm: gọi điện, Zalo, WhatsApp, tải catalogue (thẻ có data-event="click_…" / "download_catalog").
+    document.addEventListener('click', (e) => {
+        const link = e.target.closest('[data-event^="click_"], [data-event="download_catalog"]');
+        if (link) track(link.dataset.event, { link_url: link.href || undefined, link_text: link.textContent.trim().slice(0, 100) || undefined });
+    });
+
     const setProduct = (form, id, name) => {
         const idInput = form.querySelector('[data-quote-product-id]');
         const box = form.querySelector('[data-quote-product]');

@@ -1,5 +1,5 @@
 {{-- Tất cả sản phẩm / một danh mục: sidebar danh mục bên trái, lưới sản phẩm bên phải (như bản tham khảo). --}}
-<x-layouts.site :title="$title" :description="$metaDescription ?? null" :alternates="$alternates">
+<x-layouts.site :seo="$seo ?? []" :title="$title" :description="$metaDescription ?? null" :alternates="$alternates">
     <x-site.breadcrumb :items="$breadcrumbs" />
 
     <div class="container-site grid gap-10 py-10 lg:grid-cols-[260px_1fr] lg:py-14">

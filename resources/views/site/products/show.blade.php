@@ -1,5 +1,5 @@
 {{-- Chi tiết sản phẩm: gallery + thông tin + nút báo giá; tab Mô tả / Thông số / FAQ / Tài liệu; sản phẩm liên quan. --}}
-<x-layouts.site :title="$title" :description="$metaDescription" :alternates="$alternates">
+<x-layouts.site :seo="$seo ?? []" :title="$title" :description="$metaDescription" :alternates="$alternates">
     <x-site.breadcrumb :items="$breadcrumbs" />
 
     <section class="bg-paper/60 py-10 lg:py-14">

@@ -8,11 +8,18 @@ use App\Http\Controllers\Site\NewsController;
 use App\Http\Controllers\Site\PageController;
 use App\Http\Controllers\Site\ProductController;
 use App\Http\Controllers\Site\QuoteController;
+use App\Http\Controllers\Site\SeoController;
 use App\Support\LeadForms;
 use Illuminate\Support\Facades\Route;
 
 // "/" → /vi hoặc /en (tạm thời theo cookie; tự nhận diện quốc gia làm ở P8). Không cache trang này.
 Route::get('/', [LanguageController::class, 'root'])->name('root');
+
+// SEO (P7): sitemap index + từng ngôn ngữ, robots.txt, llms.txt (sinh động theo dữ liệu và APP_URL).
+Route::get('/sitemap.xml', [SeoController::class, 'sitemapIndex'])->name('sitemap');
+Route::get('/sitemap-{locale}.xml', [SeoController::class, 'sitemap'])->whereIn('locale', ['vi', 'en'])->name('sitemap.locale');
+Route::get('/robots.txt', [SeoController::class, 'robots'])->name('robots');
+Route::get('/llms.txt', [SeoController::class, 'llms'])->name('llms');
 
 // Nút chọn ngôn ngữ trên thanh trên cùng.
 Route::get('/ngon-ngu/{locale}', [LanguageController::class, 'switch'])

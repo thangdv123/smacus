@@ -8,7 +8,7 @@
 - Tiếng Việt: lấy lead đại lý / thợ thi công / công trình trong nước.
 - Tiếng Anh: lấy RFQ từ nhà nhập khẩu, nhà phân phối, khách OEM/private label tại Mỹ.
 - Ra mắt **cả hai ngôn ngữ cùng lúc**.
-- Thương hiệu: **Smacus** (đã chốt). Lấy từ `APP_NAME` (`config('app.name')`) / settings, không hard-code trong code. Domain chưa chốt: dùng placeholder `[brand.com]` (đặt trong `.env` `APP_URL` / settings).
+- Thương hiệu: **Smacus** (đã chốt). Lấy từ `APP_NAME` (`config('app.name')`) / settings, không hard-code trong code. Domain: **smacus.vn** (chốt 14/12/2026) — code lấy từ `.env` `APP_URL` (local giữ `http://127.0.0.1:8000`, production đặt `https://smacus.vn`), không hard-code.
 - KHÔNG tự bịa: tên thương hiệu, thông số sản phẩm, giá, chứng nhận, công suất, MOQ, mã HS, thuế xuất khẩu. Dữ liệu mẫu (seeder) phải ghi rõ tiền tố `[MẪU]` / `[SAMPLE]`. Thiếu dữ liệu thật thì hỏi chủ dự án.
 - Chủ dự án tự code cùng AI: làm từng bước nhỏ, giải thích ngắn gọn, sau mỗi bước báo cách kiểm tra và đề nghị commit Git.
 
@@ -43,7 +43,7 @@
 
 - URL theo thư mục `/vi/` và `/en/`, route group `{locale}` + middleware set locale. Không có dấu `/` cuối URL (bản có `/` → 301).
 - Slug dịch riêng theo ngôn ngữ, duy nhất trong cùng ngôn ngữ, tự sinh từ tên (bỏ dấu tiếng Việt), sửa được.
-- hreflang `vi-VN`, `en-US`, `x-default` (đích x-default: chốt sau); canonical riêng từng ngôn ngữ. Chỉ xuất hreflang khi cả hai bản đều đã xuất bản.
+- hreflang `vi-VN`, `en-US`, `x-default` (x-default = bản tiếng Anh, đã chốt); canonical riêng từng ngôn ngữ. Chỉ xuất hreflang khi cả hai bản đều đã xuất bản.
 - Sitemap: `sitemap-vi.xml`, `sitemap-en.xml`, sitemap index.
 - Nút chuyển ngôn ngữ giữ trang tương ứng; bản kia chưa có → về danh mục cha, không có nữa → trang chủ ngôn ngữ kia.
 - Tự nhận diện ở `/` lần đầu: `CF-IPCountry` = VN → 302 `/vi`, khác → 302 `/en`; không có header thì Accept-Language. Khách tự chọn → cookie, không tự chuyển nữa. Link sâu không bao giờ tự chuyển. Không chuyển hướng bot. Trang `/` không cache toàn trang.
@@ -190,9 +190,9 @@ Thư mục dự án: `C:\xampp\htdocs\smacus`. Database đề xuất: `smacus`.
 
 **P6 Các form khác đã làm** (mục 8): định nghĩa ô ở `App\Support\LeadForms` (form `dealer`, `export-rfq`, `sample`, `oem` → loại lead, sự kiện GA4 `submit_dealer` / `submit_rfq` / `submit_sample` / `submit_oem`, ô bắt buộc). Component `x-site.lead-form form="…"`, controller `Site\LeadFormController` (POST `lead_submit` `/vi/gui-yeu-cau/{form}`, `/en/request/{form}`; cảm ơn riêng `lead_thanks` `/vi/cam-on/{form}`, `/en/thank-you/{form}`, noindex). Phần chống spam / nguồn UTM / sản phẩm dùng chung với form báo giá: trait `Site\Concerns\HandlesLeadForms`; chung rate limit `quote`. Vị trí: trang hệ thống `dealer` → form đại lý, `export` → RFQ, `oem` → OEM (cả 2 ngôn ngữ, chỉ hiện khi trang đã xuất bản; trang có form riêng thì ẩn banner báo giá); nút "Request a sample" + popup chỉ ở trang sản phẩm `en`. Popup dùng `x-site.form-dialog name="…"` (mở bằng nút `data-event="open_{name}"`). RFQ / OEM cho đính kèm tối đa 3 file × 10 MB (PDF, ảnh, Excel, Word) → `lead_attachments` disk `local` (`storage/app/private/lead-attachments/Y/m`), chỉ admin tải. Middleware `locale` gỡ tham số `{locale}` khỏi route → controller lấy ngôn ngữ bằng `app()->getLocale()`, không khai báo `$locale` trong hàm.
 
-**Bước tiếp theo** (khi chủ dự án nói "làm tiếp"): P7 SEO (canonical, hreflang, JSON-LD, sitemap) → P8 tự chuyển ngôn ngữ / cache → deploy. Trước khi làm, hỏi chủ dự án các câu còn treo:
-- Xác nhận cấu trúc đường dẫn public trong `config/public_urls.php` (đề xuất: `/vi/danh-muc/{slug}`, `/vi/san-pham/{slug}`, `/vi/tin-tuc/chuyen-muc/{slug}`, `/vi/tin-tuc/{slug}`, `/vi/{slug}`; EN: `/en/categories`, `/en/products`, `/en/news/category`, `/en/news`, `/en/{slug}`). Redirect tự động (Module 14) dùng chính file này.
-- Cách viết tên: "Smacus" hay "SMACUS" (logo); domain (`[brand.com]` chưa có); đích `x-default`.
+**P7 SEO đã làm** (mục 9): `App\Support\Seo` (URL tuyệt đối theo `APP_URL`, `Seo::pair()` = cặp URL vi/en khi cả 2 bản hiển thị, ảnh OG, các khối JSON-LD; không có giá/đánh giá). Controller truyền mảng `seo` (hreflang, image, type, schema, home) → layout xuất canonical (bỏ query, giữ `?page=N`), hreflang vi-VN/en-US/x-default=en (chỉ trang 1, chỉ khi đủ 2 bản), OG/Twitter, JSON-LD Organization mọi trang + WebSite/LocalBusiness (vi) ở trang chủ + Product / Article theo trang; `x-site.breadcrumb` và `x-site.faq-list` tự đẩy BreadcrumbList / FAQPage vào `@stack('jsonld')`. Trang noindex (cảm ơn, 404) không có canonical. `Site\SeoController`: `/sitemap.xml` (index), `/sitemap-vi.xml`, `/sitemap-en.xml` (kèm xhtml:link khi đủ 2 bản), `/robots.txt` (cho phép bot AI; KHÔNG ghi đường dẫn admin), `/llms.txt` — sinh động, đã xóa `public/robots.txt`. GA4: mã ở Cài đặt (`ga4_measurement_id`, chỉ nhận `G-…`) → layout chèn gtag; JS bắn `click_call` / `click_zalo` / `click_whatsapp` / `download_catalog` theo `data-event`. Admin có meta noindex (render hook). Lưu ý test: `SiteComposer` là singleton → script test nhiều request phải `app()->forgetInstance(SiteComposer::class)` sau khi đổi Cài đặt.
+
+**Bước tiếp theo** (khi chủ dự án nói "làm tiếp"): P8 tự chuyển ngôn ngữ theo Cloudflare / cache trang → deploy. Đã chốt: giữ cấu trúc đường dẫn `config/public_urls.php`, x-default = EN, domain smacus.vn.
 - Đề xuất chưa trả lời: đổi nhãn toggle "Xuất bản bản English"; cho OG danh mục sản phẩm dùng chung VI/EN như sản phẩm; bỏ trang hệ thống `contact` nếu không cần.
 
 **Dữ liệu thật của chủ dự án — không được xóa/sửa khi test:** user `thang` (admin), sản phẩm SO991 (danh mục "Tấm Nội Thất"), ảnh/PDF trong thư viện media + thư mục Sanpham, Tai-lieu, 5 thuộc tính (Kích thước, Chất liệu, Độ dày, Độ bền, Công nghệ sản xuất), trang Cài đặt.

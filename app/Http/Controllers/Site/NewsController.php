@@ -8,6 +8,7 @@ use App\Models\Post;
 use App\Models\Product;
 use App\Support\HtmlSanitizer;
 use App\Support\PublicUrl;
+use App\Support\Seo;
 use App\Support\SiteCards;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
@@ -32,6 +33,7 @@ class NewsController extends Controller
             'posts' => $this->paginate(SiteCards::posts($locale), $locale),
             'sidebar' => $this->sidebar($locale, null),
             'alternates' => PublicUrl::alternates(['news_index']),
+            'seo' => ['hreflang' => Seo::pair('news_index')],
         ]);
     }
 
@@ -56,6 +58,7 @@ class NewsController extends Controller
             'posts' => $this->paginate(SiteCards::posts($locale)->whereIn('news_category_id', [$category->id, ...$category->descendantIds()]), $locale),
             'sidebar' => $this->sidebar($locale, $category),
             'alternates' => PublicUrl::alternates([$category, $category->parent, 'news_index']),
+            'seo' => ['hreflang' => Seo::pair($category), 'image' => Seo::image($category->og_image_id)],
         ]);
     }
 
@@ -101,6 +104,19 @@ class NewsController extends Controller
             'breadcrumbs' => $breadcrumbs,
             'sidebar' => $this->sidebar($locale, $category),
             'alternates' => PublicUrl::alternates([$post, $category, 'news_index']),
+            'seo' => [
+                'hreflang' => Seo::pair($post),
+                'image' => $image = Seo::image($post->og_image_id, $post->coverImage),
+                'type' => 'article',
+                'schema' => [Seo::article([
+                    'title' => $t->title,
+                    'description' => $t->excerpt ?: $t->content,
+                    'image' => $image,
+                    'published' => $post->published_at,
+                    'modified' => max($post->updated_at, $t->updated_at),
+                    'locale' => $locale,
+                ])],
+            ],
         ]);
     }
 

@@ -9,6 +9,7 @@ use App\Models\Product;
 use App\Models\ProductCategory;
 use App\Support\HtmlSanitizer;
 use App\Support\PublicUrl;
+use App\Support\Seo;
 use App\Support\SiteCards;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
@@ -39,7 +40,10 @@ class ProductController extends Controller
             'products' => $this->paginate(SiteCards::products($locale), $request, $locale),
             'sidebar' => $this->categoryTree($locale, null),
             'sort' => $this->sort($request),
+            // Mô tả trang: tên các danh mục đang hiển thị (dữ liệu thật trong admin).
+            'metaDescription' => Str::limit(config('app.name').' — '.collect($this->categoryTree($locale, null))->pluck('name')->implode(', '), 160),
             'alternates' => PublicUrl::alternates(['products_index']),
+            'seo' => ['hreflang' => Seo::pair('products_index')],
         ]);
     }
 
@@ -71,6 +75,7 @@ class ProductController extends Controller
             'sort' => $this->sort($request),
             'faqs' => $this->faqs($category, $locale),
             'alternates' => PublicUrl::alternates([$category, $category->parent, 'products_index']),
+            'seo' => ['hreflang' => Seo::pair($category), 'image' => Seo::image($t->og_image_id)],
         ]);
     }
 
@@ -144,6 +149,19 @@ class ProductController extends Controller
             'related' => $related,
             'breadcrumbs' => $breadcrumbs,
             'alternates' => PublicUrl::alternates([$product, $category, 'products_index']),
+            'seo' => [
+                'hreflang' => Seo::pair($product),
+                'image' => Seo::image($product->og_image_id, $images->first()['large'] ?? null),
+                'type' => 'product',
+                'schema' => [Seo::product([
+                    'name' => $t->name,
+                    'code' => $product->code,
+                    'images' => $images->pluck('large')->take(5)->all(),
+                    'description' => $t->short_description ?: $t->description,
+                    'category' => $categoryUrl ? $category->translate($locale)->name : null,
+                    'specs' => $specs->all(),
+                ])],
+            ],
         ]);
     }
 

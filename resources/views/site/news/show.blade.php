@@ -1,5 +1,5 @@
 {{-- Chi tiết bài viết: ảnh bìa, tiêu đề, ngày, nội dung; sản phẩm trong bài; bài liên quan; sidebar. --}}
-<x-layouts.site :title="$title" :description="$metaDescription" :alternates="$alternates">
+<x-layouts.site :seo="$seo ?? []" :title="$title" :description="$metaDescription" :alternates="$alternates">
     <x-site.breadcrumb :items="$breadcrumbs" />
 
     <div class="container-site grid gap-12 py-10 lg:grid-cols-[1fr_340px] lg:py-14">

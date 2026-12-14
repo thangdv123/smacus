@@ -15,3 +15,6 @@
         @endforeach
     </ol>
 </nav>
+@push('jsonld')
+    {{ \App\Support\Seo::jsonLd(\App\Support\Seo::breadcrumbs($items, app()->getLocale())) }}
+@endpush

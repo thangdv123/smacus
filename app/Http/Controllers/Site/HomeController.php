@@ -12,6 +12,7 @@ use App\Models\Product;
 use App\Models\ProductCategory;
 use App\Models\Setting;
 use App\Support\PublicUrl;
+use App\Support\Seo;
 use App\Support\SiteCards;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
@@ -32,14 +33,21 @@ class HomeController extends Controller
 
         $categories = $this->categories();
         [$projectsTitle, $projects] = $this->projects();
+        $slides = $this->slides();
 
         return view('site.home', [
+            // SEO: layout thêm JSON-LD WebSite + LocalBusiness (bản tiếng Việt); ảnh chia sẻ = slide đầu hoặc banner.
+            'seo' => [
+                'hreflang' => Seo::pair('home'),
+                'image' => Seo::image($slides->first()['image'] ?? null, Setting::get('hero_image_id')),
+                'home' => true,
+            ],
             'hero' => [
                 'title' => Setting::get('hero_title', $this->locale),
                 'subtitle' => Setting::get('hero_subtitle', $this->locale),
                 'image' => $this->mediaUrl(Setting::get('hero_image_id'), 'large'),
             ],
-            'slides' => $this->slides(),
+            'slides' => $slides,
             'steps' => $this->blocks(HomeBlockType::Step),
             'categories' => $categories,
             'showcase' => $this->showcase($categories),

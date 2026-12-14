@@ -6,8 +6,10 @@
     // Banner "Nhận báo giá" cuối trang (trang Liên hệ tắt vì đã có form) và form ngay trong banner (trang chủ).
     'quoteBanner' => true,
     'quoteForm' => false,
-    // Trang không index (vd. trang cảm ơn).
+    // Trang không index (vd. trang cảm ơn, 404).
     'noindex' => false,
+    // SEO (App\Support\Seo): hreflang (cặp URL vi/en khi cả 2 bản đều có), image (ảnh OG), type (website/article/product), schema (JSON-LD).
+    'seo' => [],
 ])
 @php
     $locale = $site['locale'];
@@ -17,6 +19,14 @@
     $quoteUrl = '#bao-gia';
     // Mục menu đang xem: đúng trang, hoặc trang con của nó (vd. /vi/san-pham/abc thuộc /vi/san-pham). Trang chủ chỉ khớp đúng.
     $currentPath = '/'.trim(request()->path(), '/');
+    $seo = array_merge(['hreflang' => null, 'image' => null, 'type' => 'website', 'schema' => [], 'home' => false], $seo);
+    if ($seo['home']) {
+        $seo['schema'] = [...$seo['schema'], \App\Support\Seo::website($site), $locale === 'vi' ? \App\Support\Seo::localBusiness($site) : null];
+    }
+    // Canonical: URL theo APP_URL, bỏ query (sort, utm…), chỉ giữ ?page=N từ trang 2.
+    $pageNumber = max(1, (int) request()->query('page', 1));
+    $canonical = \App\Support\Seo::current().($pageNumber > 1 ? '?page='.$pageNumber : '');
+    $ogImage = $seo['image'] ?: \App\Support\Seo::absolute($site['logo']);
     $isActive = fn (?string $url): bool => $url && ($currentPath === $url || ($url !== '/'.$locale && str_starts_with($currentPath, rtrim($url, '/').'/')));
 @endphp
 <!DOCTYPE html>
@@ -37,6 +47,35 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @if ($noindex)
         <meta name="robots" content="noindex, follow">
+    @else
+        <link rel="canonical" href="{{ $canonical }}">
+        {{-- hreflang: chỉ khi cả 2 bản đã xuất bản; trang 2+ của danh sách không khai báo --}}
+        @if ($seo['hreflang'] && $pageNumber === 1)
+            <link rel="alternate" hreflang="vi-VN" href="{{ \App\Support\Seo::absolute($seo['hreflang']['vi']) }}">
+            <link rel="alternate" hreflang="en-US" href="{{ \App\Support\Seo::absolute($seo['hreflang']['en']) }}">
+            <link rel="alternate" hreflang="x-default" href="{{ \App\Support\Seo::absolute($seo['hreflang']['en']) }}">
+        @endif
+    @endif
+    {{-- Open Graph / Twitter: chia sẻ Facebook, Zalo, LinkedIn… --}}
+    <meta property="og:site_name" content="{{ $site['brand'] }}">
+    <meta property="og:type" content="{{ $seo['type'] === 'article' ? 'article' : ($seo['type'] === 'product' ? 'product' : 'website') }}">
+    <meta property="og:title" content="{{ $title ?: $site['name'] }}">
+    @if ($description)<meta property="og:description" content="{{ $description }}">@endif
+    <meta property="og:url" content="{{ $canonical }}">
+    <meta property="og:locale" content="{{ $locale === 'vi' ? 'vi_VN' : 'en_US' }}">
+    @if ($seo['hreflang'])<meta property="og:locale:alternate" content="{{ $locale === 'vi' ? 'en_US' : 'vi_VN' }}">@endif
+    @if ($ogImage)<meta property="og:image" content="{{ $ogImage }}">@endif
+    <meta name="twitter:card" content="{{ $seo['image'] ? 'summary_large_image' : 'summary' }}">
+    {{-- Dữ liệu có cấu trúc (JSON-LD): công ty trên mọi trang + của riêng trang --}}
+    {{ \App\Support\Seo::jsonLd(\App\Support\Seo::organization($site)) }}
+    @foreach (array_filter($seo['schema']) as $schema)
+        {{ \App\Support\Seo::jsonLd($schema) }}
+    @endforeach
+    @stack('jsonld')
+    {{-- Google Analytics 4 (mã đo lường nhập ở Cài đặt) --}}
+    @if ($site['ga4'])
+        <script async src="https://www.googletagmanager.com/gtag/js?id={{ $site['ga4'] }}"></script>
+        <script>window.dataLayer = window.dataLayer || []; function gtag(){dataLayer.push(arguments);} gtag('js', new Date()); gtag('config', @js($site['ga4']));</script>
     @endif
     {{ $head ?? '' }}
 </head>
@@ -190,7 +229,7 @@
                 @endforeach
             </ul>
             <div class="space-y-2 border-t border-white/10 p-4 text-sm text-neutral-300">
-                @if ($site['hotline'])<a href="{{ $site['hotline_href'] }}" class="flex items-center gap-2"><x-site.icon name="phone" /> {{ $site['hotline'] }}</a>@endif
+                @if ($site['hotline'])<a href="{{ $site['hotline_href'] }}" class="flex items-center gap-2" data-event="click_call"><x-site.icon name="phone" /> {{ $site['hotline'] }}</a>@endif
                 @if ($site['email'])<a href="mailto:{{ $site['email'] }}" class="flex items-center gap-2"><x-site.icon name="mail" /> {{ $site['email'] }}</a>@endif
                 @if ($site['working_hours'])<p class="flex items-center gap-2"><x-site.icon name="clock" /> {{ $site['working_hours'] }}</p>@endif
                 <a href="{{ $quoteUrl }}" class="btn-brand mt-3 w-full" data-nav-close>{{ __('site.get_quote') }}</a>

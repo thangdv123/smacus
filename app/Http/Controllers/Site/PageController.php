@@ -8,6 +8,7 @@ use App\Models\Page;
 use App\Support\HtmlSanitizer;
 use App\Support\LeadForms;
 use App\Support\PublicUrl;
+use App\Support\Seo;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Str;
@@ -45,6 +46,7 @@ class PageController extends Controller
             'leadForm' => LeadForms::forPage($page->key),
             'breadcrumbs' => [['label' => $t->title]],
             'alternates' => PublicUrl::alternates([$page]),
+            'seo' => ['hreflang' => Seo::pair($page), 'image' => Seo::image($page->og_image_id)],
         ]);
     }
 }

@@ -63,6 +63,8 @@ class SiteComposer
             'header_menu' => Menu::tree('header', $locale),
             'footer_menu' => Menu::tree('footer', $locale),
             'year' => now()->year,
+            // Mã GA4 (Cài đặt), chỉ nhận dạng G-XXXXXXX.
+            'ga4' => preg_match('/^G-[A-Z0-9]{4,20}$/', (string) Setting::get('ga4_measurement_id')) ? Setting::get('ga4_measurement_id') : null,
         ];
     }
 

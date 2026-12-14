@@ -11,3 +11,8 @@
         </details>
     @endforeach
 </div>
+@if ($faqSchema = \App\Support\Seo::faq(collect($faqs)))
+    @push('jsonld')
+        {{ \App\Support\Seo::jsonLd($faqSchema) }}
+    @endpush
+@endif
