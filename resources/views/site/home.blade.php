@@ -246,7 +246,7 @@
 
     {{-- 7. Khách hàng nói gì --}}
     @if ($testimonials->isNotEmpty())
-        <section class="bg-paper py-16 lg:py-20">
+        <section class="bg-paper bg-cover bg-center py-16 lg:py-20" style="background-image: url('{{ asset('images/bg-testimonials.webp') }}')">
             <div class="container-site">
                 <x-site.section-title :parts="__('site.home.testimonials', ['brand' => $brand])" class="mb-10" />
                 <div class="relative" data-carousel>
