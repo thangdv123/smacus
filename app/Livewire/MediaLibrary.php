@@ -87,7 +87,8 @@ class MediaLibrary extends Component
 
     public function boot(): void
     {
-        abort_unless(Filament::auth()->check(), 403);
+        // Module 13: chỉ admin dùng thư viện media.
+        abort_unless((bool) Filament::auth()->user()?->isAdmin(), 403);
     }
 
     /** Có được đánh dấu nhiều file không (trang quản lý luôn được; popup tùy ô). */

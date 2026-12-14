@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\LeadStatus;
 use App\Enums\LeadType;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -75,17 +76,30 @@ class Lead extends Model
         $this->save();
     }
 
-    public static function newCount(): int
+    /** Lead người dùng này được xem (sales_vi: vi, sales_export: en, admin: tất cả). */
+    public function scopeVisibleTo(Builder $query, ?User $user): Builder
     {
-        return static::query()->where('status', LeadStatus::New)->count();
+        if (! $user) {
+            return $query->whereRaw('1 = 0');
+        }
+
+        $locale = $user->leadLocale();
+
+        return $locale === null ? $query : $query->where('locale', $locale);
+    }
+
+    /** Số lead mới mà người dùng (mặc định: người đang đăng nhập) được xem. */
+    public static function newCount(?User $user = null): int
+    {
+        return static::query()->visibleTo($user ?? auth()->user())->where('status', LeadStatus::New)->count();
     }
 
     /**
-     * Thông báo chuông Filament cho người dùng admin (Module 13 sẽ lọc theo vai trò / ngôn ngữ).
+     * Thông báo chuông Filament: admin + sale đúng ngôn ngữ của lead (tài khoản đang hoạt động).
      */
     public function notifyAdmins(): void
     {
-        $users = User::query()->get();
+        $users = User::query()->active()->canHandleLocale($this->locale)->get();
 
         if ($users->isEmpty()) {
             return;

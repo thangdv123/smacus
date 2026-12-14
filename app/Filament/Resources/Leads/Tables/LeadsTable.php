@@ -88,7 +88,8 @@ class LeadsTable
             ->filters([
                 SelectFilter::make('locale')
                     ->label('Ngôn ngữ')
-                    ->options(['vi' => 'Tiếng Việt', 'en' => 'English']),
+                    ->options(['vi' => 'Tiếng Việt', 'en' => 'English'])
+                    ->visible(fn (): bool => auth()->user()?->leadLocale() === null),
                 SelectFilter::make('type')
                     ->label('Loại')
                     ->options(LeadType::class),
@@ -98,7 +99,7 @@ class LeadsTable
                     ->multiple(),
                 SelectFilter::make('assigned_to')
                     ->label('Người phụ trách')
-                    ->options(fn (): array => ['none' => 'Chưa phân công'] + User::query()->orderBy('name')->pluck('name', 'id')->all())
+                    ->options(fn (): array => ['none' => 'Chưa phân công'] + User::query()->canHandleLocale(auth()->user()?->leadLocale())->orderBy('name')->pluck('name', 'id')->all())
                     ->query(fn (Builder $query, array $data): Builder => match ($data['value'] ?? null) {
                         null, '' => $query,
                         'none' => $query->whereNull('assigned_to'),
@@ -133,6 +134,7 @@ class LeadsTable
             ->toolbarActions([
                 BulkActionGroup::make([
                     BulkAction::make('changeStatus')
+                        ->authorizeIndividualRecords('update')
                         ->label('Đổi trạng thái')
                         ->icon(Heroicon::OutlinedArrowPath)
                         ->schema([

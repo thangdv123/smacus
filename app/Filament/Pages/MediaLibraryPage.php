@@ -27,5 +27,11 @@ class MediaLibraryPage extends Page
 
     protected static ?string $slug = 'thu-vien-media';
 
+    /** Module 13: chỉ admin. */
+    public static function canAccess(): bool
+    {
+        return (bool) auth()->user()?->isAdmin();
+    }
+
     protected Width|string|null $maxContentWidth = Width::Full;
 }

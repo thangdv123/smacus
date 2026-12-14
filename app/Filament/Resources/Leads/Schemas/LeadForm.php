@@ -48,6 +48,15 @@ class LeadForm
             ]);
     }
 
+    /** @return array<string, string> */
+    public static function localeOptions(): array
+    {
+        $all = ['vi' => 'Tiếng Việt', 'en' => 'English'];
+        $locale = auth()->user()?->leadLocale();
+
+        return $locale === null ? $all : array_intersect_key($all, [$locale => true]);
+    }
+
     private static function customerSection(): Section
     {
         return Section::make('Thông tin khách')
@@ -99,8 +108,10 @@ class LeadForm
                     ->required(),
                 Select::make('locale')
                     ->label('Ngôn ngữ')
-                    ->options(['vi' => 'Tiếng Việt', 'en' => 'English'])
-                    ->default('vi')
+                    // Sale chỉ chọn được ngôn ngữ của mình.
+                    ->options(fn (): array => self::localeOptions())
+                    ->default(fn (): string => auth()->user()?->leadLocale() ?? 'vi')
+                    ->live()
                     ->native(false)
                     ->required(),
                 Select::make('product_id')
@@ -145,7 +156,13 @@ class LeadForm
                 Select::make('assigned_to')
                     ->label('Người phụ trách')
                     ->placeholder('Chưa phân công')
-                    ->options(fn (): array => User::query()->orderBy('name')->pluck('name', 'id')->all())
+                    // Chỉ người xử lý được lead ngôn ngữ này (admin + sale đúng ngôn ngữ).
+                    ->options(fn (\Filament\Schemas\Components\Utilities\Get $get): array => User::query()
+                        ->active()
+                        ->canHandleLocale($get('locale'))
+                        ->orderBy('name')
+                        ->pluck('name', 'id')
+                        ->all())
                     ->searchable(),
                 TextEntry::make('quoted_at_display')
                     ->label('Đã gửi báo giá lúc')

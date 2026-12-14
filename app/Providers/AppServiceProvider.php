@@ -2,12 +2,21 @@
 
 namespace App\Providers;
 
+use App\Models\Attribute;
+use App\Models\Document;
+use App\Models\Faq;
+use App\Models\Media;
+use App\Models\MediaFolder;
+use App\Models\NewsCategory;
 use App\Models\Page;
+use App\Models\Post;
+use App\Policies\AdminOnlyPolicy;
 use App\Models\Product;
 use App\Models\ProductCategory;
 use Filament\Support\Assets\Css;
 use Filament\Support\Facades\FilamentAsset;
 use Illuminate\Database\Eloquent\Relations\Relation;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -25,6 +34,11 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // Module 13: sản phẩm / nội dung chỉ admin. (Lead, User: LeadPolicy, UserPolicy tự nhận theo tên.)
+        foreach ([Product::class, ProductCategory::class, Attribute::class, NewsCategory::class, Post::class, Page::class, Faq::class, Document::class, Media::class, MediaFolder::class] as $model) {
+            Gate::policy($model, AdminOnlyPolicy::class);
+        }
+
         // Tên ngắn lưu trong cột *_type của quan hệ đa hình (FAQ gắn vào trang / sản phẩm / danh mục).
         Relation::morphMap([
             'page' => Page::class,

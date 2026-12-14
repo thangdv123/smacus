@@ -45,6 +45,12 @@ class Settings extends Page
 
     protected static ?string $slug = 'cai-dat';
 
+    /** Module 13: chỉ admin. */
+    public static function canAccess(): bool
+    {
+        return (bool) auth()->user()?->isAdmin();
+    }
+
     /** @var array<string, mixed>|null */
     public ?array $data = [];
 

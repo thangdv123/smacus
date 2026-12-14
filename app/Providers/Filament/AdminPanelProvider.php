@@ -54,13 +54,13 @@ class AdminPanelProvider extends PanelProvider
             // CKEditor 5 (build bằng Vite: npm run build).
             ->renderHook(
                 PanelsRenderHook::HEAD_END,
-                fn (): string => Filament::auth()->check()
+                fn (): string => Filament::auth()->user()?->isAdmin()
                     ? Blade::render("@vite('resources/js/ckeditor.js')")
                     : '',
             )
             ->renderHook(
                 PanelsRenderHook::BODY_END,
-                fn (): string => Filament::auth()->check()
+                fn (): string => Filament::auth()->user()?->isAdmin()
                     ? Blade::render(
                         '@livewire($component, [\'picker\' => true], key(\'media-library-picker\'))',
                         ['component' => MediaLibrary::class],

@@ -13,6 +13,7 @@ use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
 use UnitEnum;
 
 class LeadResource extends Resource
@@ -43,6 +44,12 @@ class LeadResource extends Resource
     public static function table(Table $table): Table
     {
         return LeadsTable::configure($table);
+    }
+
+    /** Module 13: sale chỉ thấy lead đúng ngôn ngữ (áp dụng cho danh sách, trang sửa, tìm kiếm chung, CSV). */
+    public static function getEloquentQuery(): Builder
+    {
+        return parent::getEloquentQuery()->visibleTo(auth()->user());
     }
 
     /** Badge số lead mới trên menu. */
