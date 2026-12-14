@@ -63,7 +63,7 @@
 
     {{-- Lời cảm ơn (hiện sau khi gửi thành công bằng JavaScript) --}}
     <div class="hidden py-8 text-center" data-quote-success role="status" tabindex="-1">
-        <div class="mx-auto flex size-16 items-center justify-center rounded-full bg-brand/10 text-brand">
+        <div class="mx-auto flex size-16 items-center justify-center rounded-full bg-brand/10 text-accent">
             <x-site.icon name="check-badge" class="size-9" />
         </div>
         <p class="mt-4 font-display text-2xl font-semibold uppercase text-ink">{{ __('site.quote_form.thanks_title') }}</p>

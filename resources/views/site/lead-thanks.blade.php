@@ -1,7 +1,7 @@
 {{-- Trang cảm ơn riêng từng form (đại lý / RFQ / xin mẫu / OEM) khi gửi không qua JavaScript. Không index. --}}
 <x-layouts.site :title="__('site.lead_forms.thanks_title')" :alternates="$alternates" :quote-banner="false" :noindex="true">
     <section class="container-site flex min-h-[50vh] flex-col items-center justify-center py-20 text-center">
-        <div class="flex size-20 items-center justify-center rounded-full bg-brand/10 text-brand">
+        <div class="flex size-20 items-center justify-center rounded-full bg-brand/10 text-accent">
             <x-site.icon name="check-badge" class="size-12" />
         </div>
         <h1 class="mt-6 font-display text-4xl font-semibold uppercase text-ink">{{ __('site.lead_forms.thanks_title') }}</h1>

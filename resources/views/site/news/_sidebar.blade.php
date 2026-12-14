@@ -17,7 +17,7 @@
                                 @if ($item['image'])<img src="{{ $item['image'] }}" alt="" loading="lazy" class="size-full object-cover">@endif
                             </span>
                             <span>
-                                <span class="line-clamp-2 text-sm font-semibold leading-snug text-ink group-hover:text-brand">{{ $item['title'] }}</span>
+                                <span class="line-clamp-2 text-sm font-semibold leading-snug text-ink group-hover:text-accent">{{ $item['title'] }}</span>
                                 <time datetime="{{ $item['date']->toDateString() }}" class="mt-1 block text-xs text-neutral-500">{{ $item['date']->format('d/m/Y') }}</time>
                             </span>
                         </a>

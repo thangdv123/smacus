@@ -9,9 +9,9 @@
             @endif
             <h1 class="mt-6 font-sans text-2xl font-semibold leading-snug text-ink sm:text-3xl">{{ $post['title'] }}</h1>
             <p class="mt-2 flex flex-wrap items-center gap-x-4 text-sm text-neutral-500">
-                <time datetime="{{ $post['date']->toDateString() }}" class="inline-flex items-center gap-1.5"><x-site.icon name="clock" class="size-4 text-brand" /> {{ $post['date']->format('d/m/Y') }}</time>
+                <time datetime="{{ $post['date']->toDateString() }}" class="inline-flex items-center gap-1.5"><x-site.icon name="clock" class="size-4 text-accent" /> {{ $post['date']->format('d/m/Y') }}</time>
                 @if ($post['category'])
-                    <a href="{{ $post['category']['url'] }}" class="text-brand hover:underline">{{ $post['category']['name'] }}</a>
+                    <a href="{{ $post['category']['url'] }}" class="text-accent hover:underline">{{ $post['category']['name'] }}</a>
                 @endif
             </p>
 
@@ -41,7 +41,7 @@
                                 <span class="block aspect-[16/10] overflow-hidden bg-neutral-100">
                                     @if ($item['image'])<img src="{{ $item['image'] }}" alt="{{ $item['alt'] }}" loading="lazy" class="size-full object-cover transition duration-500 group-hover:scale-105">@endif
                                 </span>
-                                <span class="mt-3 line-clamp-2 block font-semibold leading-snug text-ink group-hover:text-brand">{{ $item['title'] }}</span>
+                                <span class="mt-3 line-clamp-2 block font-semibold leading-snug text-ink group-hover:text-accent">{{ $item['title'] }}</span>
                                 <time datetime="{{ $item['date']->toDateString() }}" class="mt-1 block text-xs text-neutral-500">{{ $item['date']->format('d/m/Y') }}</time>
                             </a>
                         @endforeach

@@ -33,7 +33,7 @@
     $isActive = fn (?string $url): bool => $url && ($currentPath === $url || ($url !== '/'.$locale && str_starts_with($currentPath, rtrim($url, '/').'/')));
 @endphp
 <!DOCTYPE html>
-<html lang="{{ $locale }}">
+<html lang="{{ $locale }}" data-theme="{{ $site['theme'] }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -119,7 +119,7 @@
                         <li>
                             <a href="{{ route('language.switch', ['locale' => $code, 'to' => $alternates[$code]]) }}"
                                hreflang="{{ $code }}" lang="{{ $code }}"
-                               @class(['flex items-center justify-between px-4 py-2 hover:bg-paper', 'font-semibold text-brand-dark' => $code === $locale])>
+                               @class(['flex items-center justify-between px-4 py-2 hover:bg-paper', 'font-semibold text-accent-dark' => $code === $locale])>
                                 {{ $label }}
                                 <span class="text-xs uppercase text-neutral-400">{{ $code }}</span>
                             </a>
@@ -131,7 +131,7 @@
     </div>
 
     {{-- ===== Header ===== --}}
-    <header @class(['sticky top-0 z-40', 'border-b border-neutral-200 bg-white text-ink shadow-sm' => $lightHeader, 'bg-ink text-white shadow-md' => ! $lightHeader]) data-header data-theme="{{ $site['theme'] }}">
+    <header @class(['sticky top-0 z-40', 'border-b border-neutral-200 bg-white text-ink shadow-sm' => $lightHeader, 'bg-ink text-white shadow-md' => ! $lightHeader]) data-header>
         <div class="container-site flex h-[72px] items-center justify-between gap-6 lg:h-[88px]">
             <button type="button" class="-ml-2 p-2 lg:hidden" data-nav-open aria-label="{{ __('site.menu') }}">
                 <x-site.icon name="bars" class="size-7" />
@@ -141,7 +141,7 @@
                 @if ($headerLogo)
                     <img src="{{ $headerLogo }}" alt="{{ $site['name'] }}" class="h-12 w-auto lg:h-16">
                 @else
-                    <span @class(['font-display text-3xl font-bold uppercase tracking-[0.12em] lg:text-4xl', 'text-brand-dark' => $lightHeader, 'text-white' => ! $lightHeader])>{{ $site['brand'] }}</span>
+                    <span @class(['font-display text-3xl font-bold uppercase tracking-[0.12em] lg:text-4xl', 'text-accent-dark' => $lightHeader, 'text-white' => ! $lightHeader])>{{ $site['brand'] }}</span>
                 @endif
             </a>
 
@@ -152,8 +152,8 @@
                         <li class="group/l1 relative">
                             <a href="{{ $item['url'] }}" @if ($item['new_tab']) target="_blank" rel="noopener" @endif
                                @class(['flex items-center gap-1 px-3 py-8 font-display text-[17px] font-semibold uppercase tracking-wide transition',
-                                       $lightHeader ? 'hover:text-brand' : 'hover:text-brand-light',
-                                       ($lightHeader ? 'text-brand' : 'text-brand-light') => $isActive($item['url'])])>
+                                       $lightHeader ? 'hover:text-accent' : 'hover:text-brand-light',
+                                       ($lightHeader ? 'text-accent' : 'text-brand-light') => $isActive($item['url'])])>
                                 {{ $item['label'] }}
                                 @if ($item['children'])
                                     <x-site.icon name="chevron-down" class="size-3" />
@@ -164,7 +164,7 @@
                                     @foreach ($item['children'] as $child)
                                         <li class="group/l2 relative">
                                             <a href="{{ $child['url'] }}" @if ($child['new_tab']) target="_blank" rel="noopener" @endif
-                                               class="flex items-center justify-between gap-4 px-5 py-2 hover:bg-paper hover:text-brand-dark">
+                                               class="flex items-center justify-between gap-4 px-5 py-2 hover:bg-paper hover:text-accent-dark">
                                                 {{ $child['label'] }}
                                                 @if ($child['children'])
                                                     <x-site.icon name="chevron-right" class="size-3" />
@@ -174,7 +174,7 @@
                                                 <ul class="invisible absolute left-full top-0 min-w-56 border-t-2 border-brand bg-white py-2 opacity-0 shadow-xl transition group-hover/l2:visible group-hover/l2:opacity-100">
                                                     @foreach ($child['children'] as $grand)
                                                         <li>
-                                                            <a href="{{ $grand['url'] }}" @if ($grand['new_tab']) target="_blank" rel="noopener" @endif class="block px-5 py-2 hover:bg-paper hover:text-brand-dark">{{ $grand['label'] }}</a>
+                                                            <a href="{{ $grand['url'] }}" @if ($grand['new_tab']) target="_blank" rel="noopener" @endif class="block px-5 py-2 hover:bg-paper hover:text-accent-dark">{{ $grand['label'] }}</a>
                                                         </li>
                                                     @endforeach
                                                 </ul>
@@ -194,7 +194,7 @@
             <div class="flex items-center gap-1 text-sm font-semibold uppercase lg:hidden">
                 @foreach ($languages as $code => $label)
                     <a href="{{ route('language.switch', ['locale' => $code, 'to' => $alternates[$code]]) }}" hreflang="{{ $code }}"
-                       @class(['rounded px-2 py-1', 'bg-brand text-white' => $code === $locale, ($lightHeader ? 'text-neutral-500' : 'text-neutral-300') => $code !== $locale])>{{ $code }}</a>
+                       @class(['rounded px-2 py-1', 'bg-brand text-on-brand' => $code === $locale, ($lightHeader ? 'text-neutral-500' : 'text-neutral-300') => $code !== $locale])>{{ $code }}</a>
                 @endforeach
             </div>
         </div>
@@ -252,7 +252,7 @@
                 <img src="{{ $site['quote']['image'] }}" alt="" loading="lazy" class="absolute inset-0 -z-10 size-full object-cover">
                 <div class="absolute inset-0 -z-10 bg-gradient-to-r from-ink/30 via-ink/70 to-ink/90"></div>
             @else
-                <div class="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_left,_#24508f,_#10264a_65%)]"></div>
+                <div class="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_left,_var(--color-glow),_var(--color-ink)_65%)]"></div>
             @endif
             <div @class(['container-site grid items-center gap-10 py-16 lg:grid-cols-2', 'min-h-[420px]' => ! $quoteForm])>
                 <div @class(['lg:col-start-2' => ! $quoteForm])>
@@ -307,13 +307,13 @@
                 @endif
                 <div class="mt-5 flex gap-3">
                     @if ($site['facebook_url'])
-                        <a href="{{ $site['facebook_url'] }}" target="_blank" rel="noopener" aria-label="Facebook" class="flex size-9 items-center justify-center rounded-full bg-white/10 hover:bg-brand"><x-site.icon name="facebook" class="size-4" /></a>
+                        <a href="{{ $site['facebook_url'] }}" target="_blank" rel="noopener" aria-label="Facebook" class="flex size-9 items-center justify-center rounded-full bg-white/10 hover:bg-brand hover:text-on-brand"><x-site.icon name="facebook" class="size-4" /></a>
                     @endif
                     @if ($site['zalo_href'])
-                        <a href="{{ $site['zalo_href'] }}" target="_blank" rel="noopener" aria-label="Zalo" data-event="click_zalo" class="flex size-9 items-center justify-center rounded-full bg-white/10 text-[11px] font-bold hover:bg-brand">Zalo</a>
+                        <a href="{{ $site['zalo_href'] }}" target="_blank" rel="noopener" aria-label="Zalo" data-event="click_zalo" class="flex size-9 items-center justify-center rounded-full bg-white/10 text-[11px] font-bold hover:bg-brand hover:text-on-brand">Zalo</a>
                     @endif
                     @if ($site['whatsapp_href'])
-                        <a href="{{ $site['whatsapp_href'] }}" target="_blank" rel="noopener" aria-label="WhatsApp" data-event="click_whatsapp" class="flex size-9 items-center justify-center rounded-full bg-white/10 hover:bg-brand"><x-site.icon name="chat" class="size-4" /></a>
+                        <a href="{{ $site['whatsapp_href'] }}" target="_blank" rel="noopener" aria-label="WhatsApp" data-event="click_whatsapp" class="flex size-9 items-center justify-center rounded-full bg-white/10 hover:bg-brand hover:text-on-brand"><x-site.icon name="chat" class="size-4" /></a>
                     @endif
                 </div>
             </div>
@@ -370,8 +370,8 @@
          style="grid-template-columns: repeat({{ count($floating) }}, minmax(0, 1fr));">
         @foreach ($floating as $button)
             <a href="{{ $button['href'] }}" @if ($button['blank']) target="_blank" rel="noopener" @endif data-event="{{ $button['event'] }}"
-               class="flex flex-col items-center gap-1 px-1 py-2 text-[11px] text-neutral-600 hover:text-brand-dark lg:col-span-full lg:py-3">
-                <x-site.icon :name="$button['icon']" class="size-6 text-brand-dark" />
+               class="flex flex-col items-center gap-1 px-1 py-2 text-[11px] text-neutral-600 hover:text-accent-dark lg:col-span-full lg:py-3">
+                <x-site.icon :name="$button['icon']" class="size-6 text-accent-dark" />
                 <span class="text-center leading-tight">{{ $button['label'] }}</span>
             </a>
         @endforeach

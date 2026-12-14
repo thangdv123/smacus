@@ -10,8 +10,8 @@
                     @if ($images->isNotEmpty())
                         <img src="{{ $images[0]['large'] }}" alt="{{ $images[0]['alt'] }}" class="size-full object-contain" data-gallery-main fetchpriority="high">
                         @if ($images->count() > 1)
-                            <button type="button" data-gallery-prev aria-label="‹" class="absolute top-1/2 left-2 flex size-10 -translate-y-1/2 items-center justify-center bg-white/80 text-ink shadow hover:bg-brand hover:text-white"><x-site.icon name="chevron-left" class="size-5" /></button>
-                            <button type="button" data-gallery-next aria-label="›" class="absolute top-1/2 right-2 flex size-10 -translate-y-1/2 items-center justify-center bg-white/80 text-ink shadow hover:bg-brand hover:text-white"><x-site.icon name="chevron-right" class="size-5" /></button>
+                            <button type="button" data-gallery-prev aria-label="‹" class="absolute top-1/2 left-2 flex size-10 -translate-y-1/2 items-center justify-center bg-white/80 text-ink shadow hover:bg-brand hover:text-on-brand"><x-site.icon name="chevron-left" class="size-5" /></button>
+                            <button type="button" data-gallery-next aria-label="›" class="absolute top-1/2 right-2 flex size-10 -translate-y-1/2 items-center justify-center bg-white/80 text-ink shadow hover:bg-brand hover:text-on-brand"><x-site.icon name="chevron-right" class="size-5" /></button>
                         @endif
                     @else
                         <div class="flex size-full items-center justify-center text-neutral-300"><x-site.icon name="photo" class="size-16" /></div>
@@ -35,7 +35,7 @@
                 <dl class="mt-4 flex flex-wrap gap-x-6 gap-y-1 text-sm text-neutral-600">
                     <div><dt class="inline">{{ __('site.products.code') }}:</dt> <dd class="inline font-semibold text-ink">{{ $product->code }}</dd></div>
                     @if ($category)
-                        <div><dt class="inline">{{ __('site.products.category') }}:</dt> <dd class="inline"><a href="{{ $category['url'] }}" class="text-brand hover:underline">{{ $category['name'] }}</a></dd></div>
+                        <div><dt class="inline">{{ __('site.products.category') }}:</dt> <dd class="inline"><a href="{{ $category['url'] }}" class="text-accent hover:underline">{{ $category['name'] }}</a></dd></div>
                     @endif
                 </dl>
 
@@ -52,10 +52,10 @@
                 @endif
 
                 <div class="mt-8 grid gap-3 sm:grid-cols-2">
-                    <a href="#bao-gia" class="flex flex-col items-center justify-center bg-brand px-4 py-3 text-center text-white transition hover:bg-brand-dark"
+                    <a href="#bao-gia" class="flex flex-col items-center justify-center bg-brand px-4 py-3 text-center text-on-brand transition hover:bg-brand-dark"
                        data-event="open_quote" data-product-id="{{ $product->id }}" data-product-name="{{ $product->code }} — {{ $name }}">
                         <span class="font-display text-lg font-semibold uppercase tracking-wide">{{ __('site.get_quote') }}</span>
-                        <span class="text-xs text-white/80">{{ __('site.products.quote') }}</span>
+                        <span class="text-xs text-on-brand/80">{{ __('site.products.quote') }}</span>
                     </a>
                     @if ($site['hotline'])
                         <a href="{{ $site['hotline_href'] }}" class="flex flex-col items-center justify-center bg-neutral-200 px-4 py-3 text-center text-ink transition hover:bg-neutral-300" data-event="click_call">
@@ -66,15 +66,15 @@
                 </div>
                 {{-- Xin mẫu (form tiếng Anh, CLAUDE.md mục 8) --}}
                 @if (app()->getLocale() === 'en')
-                    <a href="#sample-dialog" class="mt-3 flex items-center justify-center gap-2 border border-brand-dark px-4 py-2.5 font-display text-base font-semibold uppercase tracking-wide text-brand-dark transition hover:bg-brand-dark hover:text-white"
+                    <a href="#sample-dialog" class="mt-3 flex items-center justify-center gap-2 border border-brand-dark px-4 py-2.5 font-display text-base font-semibold uppercase tracking-wide text-accent-dark transition hover:bg-brand-dark hover:text-on-brand"
                        data-event="open_sample" data-product-id="{{ $product->id }}" data-product-name="{{ $product->code }} — {{ $name }}">
                         <x-site.icon name="check-badge" class="size-5" /> {{ __('site.lead_forms.sample.open') }}
                     </a>
                 @endif
                 @if ($site['zalo_href'] || $site['whatsapp_href'])
                     <div class="mt-3 flex flex-wrap gap-4 text-sm">
-                        @if ($site['zalo_href'])<a href="{{ $site['zalo_href'] }}" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 text-brand-dark hover:underline" data-event="click_zalo"><x-site.icon name="chat" class="size-4" /> Zalo</a>@endif
-                        @if ($site['whatsapp_href'])<a href="{{ $site['whatsapp_href'] }}" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 text-brand-dark hover:underline" data-event="click_whatsapp"><x-site.icon name="chat" class="size-4" /> WhatsApp</a>@endif
+                        @if ($site['zalo_href'])<a href="{{ $site['zalo_href'] }}" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 text-accent-dark hover:underline" data-event="click_zalo"><x-site.icon name="chat" class="size-4" /> Zalo</a>@endif
+                        @if ($site['whatsapp_href'])<a href="{{ $site['whatsapp_href'] }}" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 text-accent-dark hover:underline" data-event="click_whatsapp"><x-site.icon name="chat" class="size-4" /> WhatsApp</a>@endif
                     </div>
                 @endif
             </div>
@@ -95,7 +95,7 @@
             <div class="no-scrollbar flex overflow-x-auto bg-neutral-200" role="tablist">
                 @foreach ($tabs as $key => $label)
                     <button type="button" role="tab" data-tab="{{ $key }}" aria-selected="{{ $loop->first ? 'true' : 'false' }}"
-                            class="shrink-0 px-6 py-4 font-display text-base font-semibold uppercase tracking-wide text-neutral-500 transition hover:text-ink aria-selected:bg-brand aria-selected:text-white sm:text-lg">
+                            class="shrink-0 px-6 py-4 font-display text-base font-semibold uppercase tracking-wide text-neutral-500 transition hover:text-ink aria-selected:bg-brand aria-selected:text-on-brand sm:text-lg">
                         {{ $label }}
                     </button>
                 @endforeach
@@ -141,12 +141,12 @@
                             @foreach ($documents as $document)
                                 <li>
                                     <a href="{{ $document->downloadUrl() }}" class="flex items-center gap-4 border border-neutral-200 p-4 transition hover:border-brand" data-event="download_catalog">
-                                        <span class="flex size-12 shrink-0 items-center justify-center bg-paper text-brand-dark"><x-site.icon name="doc" class="size-6" /></span>
+                                        <span class="flex size-12 shrink-0 items-center justify-center bg-paper text-accent-dark"><x-site.icon name="doc" class="size-6" /></span>
                                         <span class="min-w-0 flex-1">
                                             <span class="block truncate font-medium text-ink">{{ $document->title }}</span>
                                             <span class="text-xs text-neutral-500">{{ __('site.products.document_types')[$document->type] ?? $document->type }} · PDF · {{ $document->media->humanSize() }}</span>
                                         </span>
-                                        <span class="text-sm font-medium text-brand">{{ __('site.products.download') }}</span>
+                                        <span class="text-sm font-medium text-accent">{{ __('site.products.download') }}</span>
                                     </a>
                                 </li>
                             @endforeach

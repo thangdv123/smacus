@@ -12,7 +12,9 @@
 
     --font-script: 'Dancing Script', cursive;
 
-    /* brand: màu nhấn (nút, chữ tô màu); brand-dark: navy của logo; ink: nền tối */
+    /* brand: màu nền nhấn (nút, ô đang chọn) — chữ trên nó dùng on-brand; brand-dark: nền nút khi rê chuột;
+       brand-light: chữ nhấn trên nền tối; accent / accent-dark: chữ nhấn trên nền sáng; ink: nền tối; glow: vệt sáng trên nền tối.
+       Mẫu giao diện khác ghi đè các biến này theo [data-theme] (cuối file). */
     --color-brand: #2b7fd4;
     --color-brand-dark: #193c6a;
     --color-brand-light: #6aaef0;
@@ -20,6 +22,10 @@
     --color-ink-soft: #163362;
     --color-topbar: #0b1b36;
     --color-paper: #eef2f8;
+    --color-accent: #2b7fd4;
+    --color-accent-dark: #193c6a;
+    --color-on-brand: #ffffff;
+    --color-glow: #24508f;
 }
 
 @layer base {
@@ -51,7 +57,7 @@
     }
 
     .btn-brand {
-        @apply inline-flex items-center justify-center gap-2 rounded px-5 py-2.5 font-display text-[17px] font-semibold uppercase tracking-wide transition bg-brand text-white hover:bg-brand-dark;
+        @apply inline-flex items-center justify-center gap-2 rounded px-5 py-2.5 font-display text-[17px] font-semibold uppercase tracking-wide transition bg-brand text-on-brand hover:bg-brand-dark;
     }
 
     .btn-outline-light {
@@ -66,7 +72,7 @@
     .rich-content h3 { @apply mt-6 mb-2 text-xl font-semibold; }
     .rich-content h4 { @apply mt-5 mb-2 text-lg font-semibold; }
     .rich-content p { @apply my-3; }
-    .rich-content a { @apply text-brand-dark underline; }
+    .rich-content a { @apply text-accent-dark underline; }
     .rich-content ul { @apply my-3 list-disc pl-6; }
     .rich-content ol { @apply my-3 list-decimal pl-6; }
     .rich-content blockquote { @apply my-4 border-l-4 border-brand bg-paper px-4 py-2 italic; }
@@ -97,4 +103,21 @@
 [data-slide].is-active .slide-text { animation: slide-text-in .9s .25s ease-out both; }
 @media (prefers-reduced-motion: reduce) {
     [data-slide].is-active .slide-zoom, [data-slide].is-active .slide-text { animation: none; }
+}
+
+/* ===== Mẫu 3 — tông màu theo trang tham khảo (đen than + vàng chanh / olive) =====
+   Header + menu #18191b, thanh trên cùng / bản quyền #333, footer #252525,
+   nút vàng chanh #cedf02 chữ tối, rê chuột #a8b502; chữ nhấn trên nền trắng dùng olive đậm cho dễ đọc. */
+html[data-theme="mau-3"] {
+    --color-brand: #cedf02;
+    --color-brand-dark: #a8b502;
+    --color-brand-light: #cedf02;
+    --color-accent: #7a8400;
+    --color-accent-dark: #4f5600;
+    --color-on-brand: #18191b;
+    --color-ink: #18191b;
+    --color-ink-soft: #252525;
+    --color-topbar: #333333;
+    --color-paper: #f4f4f1;
+    --color-glow: #34363b;
 }

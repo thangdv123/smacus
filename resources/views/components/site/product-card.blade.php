@@ -8,7 +8,7 @@
         @endif
     </div>
     <div class="px-3 py-4 text-center">
-        <h3 class="line-clamp-2 font-sans text-[15px] font-medium text-ink group-hover:text-brand">{{ $product['name'] }}</h3>
+        <h3 class="line-clamp-2 font-sans text-[15px] font-medium text-ink group-hover:text-accent">{{ $product['name'] }}</h3>
         <p class="mt-1.5 text-xs text-neutral-500">
             {{ $product['code'] }}
             @foreach ($product['specs'] as $spec)

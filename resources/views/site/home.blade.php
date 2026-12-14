@@ -3,7 +3,7 @@
     $brand = $site['brand'];
     $productsUrl = \App\Support\PublicUrl::path('products_index', $site['locale']);
     // Slogan: phần trong *...* được tô màu.
-    $highlight = fn (?string $text) => preg_replace('/\*(.+?)\*/u', '<span class="text-brand">$1</span>', e((string) $text));
+    $highlight = fn (?string $text) => preg_replace('/\*(.+?)\*/u', '<span class="text-accent">$1</span>', e((string) $text));
 @endphp
 <x-layouts.site :seo="$seo ?? []" :description="$hero['subtitle']" :quote-form="true">
 
@@ -44,7 +44,7 @@
             @if ($slides->count() > 1)
                 {{-- Điều hướng: ‹ chấm › ở giữa phía dưới (tránh thanh liên hệ nổi bên phải) --}}
                 <div class="absolute inset-x-0 bottom-6 z-20 flex items-center justify-center gap-4">
-                    <button type="button" data-slider-prev aria-label="‹" class="flex size-9 items-center justify-center border border-white/30 text-white transition hover:border-brand hover:bg-brand">
+                    <button type="button" data-slider-prev aria-label="‹" class="flex size-9 items-center justify-center border border-white/30 text-white transition hover:border-brand hover:bg-brand hover:text-on-brand">
                         <x-site.icon name="chevron-left" class="size-4" />
                     </button>
                     <div class="flex gap-2">
@@ -53,7 +53,7 @@
                                     @class(['h-1.5 rounded-full transition-all', 'w-10 bg-brand' => $loop->first, 'w-5 bg-white/50 hover:bg-white' => ! $loop->first])></button>
                         @endforeach
                     </div>
-                    <button type="button" data-slider-next aria-label="›" class="flex size-9 items-center justify-center border border-white/30 text-white transition hover:border-brand hover:bg-brand">
+                    <button type="button" data-slider-next aria-label="›" class="flex size-9 items-center justify-center border border-white/30 text-white transition hover:border-brand hover:bg-brand hover:text-on-brand">
                         <x-site.icon name="chevron-right" class="size-4" />
                     </button>
                 </div>
@@ -65,7 +65,7 @@
             <img src="{{ $hero['image'] }}" alt="" class="absolute inset-0 -z-10 size-full object-cover" fetchpriority="high">
             <div class="absolute inset-0 -z-10 bg-ink/45"></div>
         @else
-            <div class="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_top,_#24508f,_#10264a_70%)]"></div>
+            <div class="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_top,_var(--color-glow),_var(--color-ink)_70%)]"></div>
         @endif
         <div class="container-site flex min-h-[340px] flex-col items-center justify-center py-20 text-center sm:min-h-[480px] lg:min-h-[560px]">
             <p class="mb-2 text-base text-neutral-200 sm:text-lg">{{ $site['name'] }}</p>
@@ -102,7 +102,7 @@
                                 @if ($step['image'])
                                     <img src="{{ $step['image'] }}" alt="{{ $step['title'] }}" loading="lazy" class="size-full object-cover">
                                 @else
-                                    <x-site.icon :name="$step['icon'] ?: 'check-badge'" class="size-16 text-brand-dark" />
+                                    <x-site.icon :name="$step['icon'] ?: 'check-badge'" class="size-16 text-accent-dark" />
                                 @endif
                             </div>
                             <p class="mt-5 font-display text-4xl font-bold leading-none text-neutral-300">{{ str_pad($loop->iteration, 2, '0', STR_PAD_LEFT) }}</p>
@@ -155,7 +155,7 @@
                     <div class="flex bg-white" role="tablist">
                         @foreach ($showcase as $key => $tab)
                             <button type="button" role="tab" data-tab="{{ $key }}" aria-selected="{{ $loop->first ? 'true' : 'false' }}"
-                                    class="shrink-0 px-5 py-3 font-display text-[15px] font-semibold uppercase tracking-wide text-ink transition hover:text-brand aria-selected:bg-ink aria-selected:text-white">
+                                    class="shrink-0 px-5 py-3 font-display text-[15px] font-semibold uppercase tracking-wide text-ink transition hover:text-accent aria-selected:bg-ink aria-selected:text-white">
                                 {{ $tab['label'] }}
                             </button>
                         @endforeach
@@ -171,7 +171,7 @@
                                     @endif
                                 </div>
                                 <div class="px-3 py-4 text-center">
-                                    <h3 class="line-clamp-2 font-sans text-[15px] font-medium text-ink group-hover:text-brand">{{ $product['name'] }}</h3>
+                                    <h3 class="line-clamp-2 font-sans text-[15px] font-medium text-ink group-hover:text-accent">{{ $product['name'] }}</h3>
                                     <p class="mt-1.5 text-xs text-neutral-500">
                                         {{ $product['code'] }}
                                         @foreach ($product['specs'] as $spec)
@@ -184,7 +184,7 @@
                     </div>
                 @endforeach
                 <div class="mt-10 text-center">
-                    <a href="{{ $productsUrl }}" class="inline-flex items-center gap-1 font-display text-[15px] font-semibold uppercase tracking-wide text-ink hover:text-brand">
+                    <a href="{{ $productsUrl }}" class="inline-flex items-center gap-1 font-display text-[15px] font-semibold uppercase tracking-wide text-ink hover:text-accent">
                         {{ __('site.home.more_products') }} <x-site.icon name="chevron-right" class="size-3.5" />
                     </a>
                 </div>
@@ -207,8 +207,8 @@
                                     @endif
                                 </div>
                                 <div class="p-4 text-center">
-                                    <h3 class="line-clamp-2 font-sans text-[15px] font-medium text-ink group-hover:text-brand">{{ $post['title'] }}</h3>
-                                    <time datetime="{{ $post['date']->toDateString() }}" class="mt-1 block text-xs text-brand">{{ $post['date']->format('d/m/Y') }}</time>
+                                    <h3 class="line-clamp-2 font-sans text-[15px] font-medium text-ink group-hover:text-accent">{{ $post['title'] }}</h3>
+                                    <time datetime="{{ $post['date']->toDateString() }}" class="mt-1 block text-xs text-accent">{{ $post['date']->format('d/m/Y') }}</time>
                                 </div>
                             </a>
                         @endforeach
@@ -258,7 +258,7 @@
                                         @if ($item['image'])
                                             <img src="{{ $item['image'] }}" alt="{{ $item['title'] }}" loading="lazy" class="size-full object-cover">
                                         @else
-                                            <div class="flex size-full items-center justify-center font-display text-3xl font-bold text-brand-dark">{{ mb_substr(trim(preg_replace('/^\[[^\]]*\]\s*/u', '', $item['title'])), 0, 1) }}</div>
+                                            <div class="flex size-full items-center justify-center font-display text-3xl font-bold text-accent-dark">{{ mb_substr(trim(preg_replace('/^\[[^\]]*\]\s*/u', '', $item['title'])), 0, 1) }}</div>
                                         @endif
                                     </div>
                                     <p class="mt-3 font-semibold text-ink">{{ $item['title'] }}</p>
