@@ -7,6 +7,8 @@ use App\Models\Document;
 use App\Models\Faq;
 use App\Models\Media;
 use App\Models\MediaFolder;
+use App\Models\Menu;
+use App\Models\MenuItem;
 use App\Models\NewsCategory;
 use App\Models\Page;
 use App\Models\Post;
@@ -36,7 +38,7 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         // Module 13: sản phẩm / nội dung chỉ admin. (Lead, User: LeadPolicy, UserPolicy tự nhận theo tên.)
-        foreach ([Product::class, ProductCategory::class, Attribute::class, NewsCategory::class, Post::class, Page::class, Faq::class, Document::class, Media::class, MediaFolder::class, Redirect::class] as $model) {
+        foreach ([Product::class, ProductCategory::class, Attribute::class, NewsCategory::class, Post::class, Page::class, Faq::class, Document::class, Media::class, MediaFolder::class, Redirect::class, Menu::class, MenuItem::class] as $model) {
             Gate::policy($model, AdminOnlyPolicy::class);
         }
 
@@ -45,6 +47,9 @@ class AppServiceProvider extends ServiceProvider
             'page' => Page::class,
             'product' => Product::class,
             'product_category' => ProductCategory::class,
+            // Menu (Module menu) trỏ tới bài viết / chuyên mục tin.
+            'post' => Post::class,
+            'news_category' => NewsCategory::class,
         ]);
 
         // CSS thư viện media cho trang admin (publish bằng: php artisan filament:assets)

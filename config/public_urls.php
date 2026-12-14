@@ -13,6 +13,20 @@
 */
 
 return [
+    // Trang không có slug (dùng cho menu).
+    'home' => [
+        'vi' => '/vi',
+        'en' => '/en',
+    ],
+    'products_index' => [
+        'vi' => '/vi/san-pham',
+        'en' => '/en/products',
+    ],
+    'news_index' => [
+        'vi' => '/vi/tin-tuc',
+        'en' => '/en/news',
+    ],
+
     'product_category' => [
         'vi' => '/vi/danh-muc/{slug}',
         'en' => '/en/categories/{slug}',

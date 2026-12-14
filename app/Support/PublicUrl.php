@@ -7,11 +7,19 @@ namespace App\Support;
  */
 class PublicUrl
 {
-    public static function path(string $type, string $locale, ?string $slug): ?string
+    public static function path(string $type, string $locale, ?string $slug = null): ?string
     {
         $pattern = config("public_urls.{$type}.{$locale}");
 
-        if (! $pattern || blank($slug)) {
+        if (! $pattern) {
+            return null;
+        }
+
+        if (! str_contains($pattern, '{slug}')) {
+            return $pattern;
+        }
+
+        if (blank($slug)) {
             return null;
         }
 

@@ -77,6 +77,12 @@ Quy ước chung: bảng chính chứa dữ liệu dùng chung hai ngôn ngữ; 
 - `faqs` (+ `_translations`: question, answer (text thường), is_published): `faqable` đa hình nullable (null = FAQ chung; alias morph map: `page`, `product`, `product_category` — đăng ký ở AppServiceProvider), `sort_order`, `is_active`. Quản lý ở Nội dung → FAQ và ngay trong trang sửa sản phẩm / danh mục / trang (RelationManager `FaqsRelationManager`). Xóa hẳn mục được gắn thì FAQ của nó bị xóa theo (trait `HasFaqs`).
 - `documents`: `type` (catalogue / spec_sheet), `locale` (tài liệu thuộc 1 ngôn ngữ, không dịch), `title`, `media_id` (PDF chọn từ thư viện media, nullOnDelete — thay cho file_path), `product_id` nullable, `download_count`, `sort_order`, `is_active`. Link tải công khai `route('documents.download')` = `/tai-xuong/{id}` (đếm lượt tải, tên file theo tiêu đề; đường dẫn chốt lại khi làm public).
 
+**Menu** (thêm sau Module 15, theo yêu cầu chủ dự án)
+
+- `menus`: `key` unique (giao diện gọi theo key), `name`. Menu hệ thống `header`, `footer` (`Menu::SYSTEM_MENUS`, tạo bằng `MenuSeeder`): không xóa, không đổi key. Admin tạo thêm menu khác được.
+- `menu_items` (+ `_translations`: `label` nullable, `url` (chỉ loại tự nhập), `is_visible` riêng từng ngôn ngữ): `menu_id`, `parent_id` (tối đa `MenuItem::MAX_DEPTH` = 3 cấp), `type` (enum `App\Enums\MenuItemType`: home, products_index, product_category, product, news_index, news_category, post, page, custom), `linkable` đa hình (morph map thêm `post`, `news_category`), `open_in_new_tab`, `show_children` (tự liệt kê danh mục con), `sort_order`, `is_active`. Nhãn trống = lấy tên mục được trỏ tới. Mục trỏ tới nội dung chưa xuất bản / đang tắt / đã xóa tự ẩn ở ngôn ngữ đó; xóa mục cha thì mục con lên cấp trên.
+- Giao diện public lấy menu bằng `Menu::tree('header', $locale)` → mảng `label`, `url`, `new_tab`, `type`, `children` (đã lọc). URL theo `config/public_urls.php` (có thêm `home`, `products_index`, `news_index`). Admin: Nội dung → Menu (sắp xếp bằng nút Lên/Xuống, cột Hiện VI/EN có tooltip lý do ẩn).
+
 **Hệ thống**
 
 - `settings`: key / value / `locale` nullable (hotline, Zalo, WhatsApp, email, địa chỉ, tên công ty, mã GA4…).
@@ -93,7 +99,13 @@ Quy ước chung: bảng chính chứa dữ liệu dùng chung hai ngôn ngữ; 
 - Mọi trường dịch nằm trong **Tabs "Tiếng Việt" / "English"** trên cùng một form. Viết một helper/trait dùng chung để load/lưu bản dịch Astrotomic cho mọi Resource.
 - Slug tự sinh khi gõ tên (chỉ khi slug còn trống), sửa được.
 - Nội dung dài (mô tả chi tiết sản phẩm, nội dung bài viết…) dùng field `App\Filament\Forms\Components\CkEditor` (CKEditor 5 bản GPL, cài qua npm, build bằng Vite: `resources/js/ckeditor.js`, cần `npm run build`). Ảnh trong nội dung chèn bằng nút "Chèn ảnh từ thư viện" (popup media chung), lưu đường dẫn tương đối `/uploads/…`. Có màu chữ / màu nền chữ (style inline) và cỡ chữ (class `text-small`, `text-big`, `text-huge`): giao diện public cần CSS cho các class này. Khi hiển thị public phải lọc HTML (chống XSS) nhưng giữ lại các style/class trên.
-- Nhóm menu: **Sản phẩm** (Danh mục, Sản phẩm, Thuộc tính), **Nội dung** (Bài viết, Danh mục tin, Trang, FAQ, Tài liệu, Thư viện media), **Khách hàng** (Lead), **Hệ thống** (Cài đặt, Redirect, Người dùng).
+- Nhóm menu: **Sản phẩm** (Danh mục, Sản phẩm, Thuộc tính), **Nội dung** (Bài viết, Danh mục tin, Trang, FAQ, Tài liệu, Menu, Thư viện media), **Khách hàng** (Lead), **Menu** (thêm sau Module 15, theo yêu cầu chủ dự án)
+
+- `menus`: `key` unique (giao diện gọi theo key), `name`. Menu hệ thống `header`, `footer` (`Menu::SYSTEM_MENUS`, tạo bằng `MenuSeeder`): không xóa, không đổi key. Admin tạo thêm menu khác được.
+- `menu_items` (+ `_translations`: `label` nullable, `url` (chỉ loại tự nhập), `is_visible` riêng từng ngôn ngữ): `menu_id`, `parent_id` (tối đa `MenuItem::MAX_DEPTH` = 3 cấp), `type` (enum `App\Enums\MenuItemType`: home, products_index, product_category, product, news_index, news_category, post, page, custom), `linkable` đa hình (morph map thêm `post`, `news_category`), `open_in_new_tab`, `show_children` (tự liệt kê danh mục con), `sort_order`, `is_active`. Nhãn trống = lấy tên mục được trỏ tới. Mục trỏ tới nội dung chưa xuất bản / đang tắt / đã xóa tự ẩn ở ngôn ngữ đó; xóa mục cha thì mục con lên cấp trên.
+- Giao diện public lấy menu bằng `Menu::tree('header', $locale)` → mảng `label`, `url`, `new_tab`, `type`, `children` (đã lọc). URL theo `config/public_urls.php` (có thêm `home`, `products_index`, `news_index`). Admin: Nội dung → Menu (sắp xếp bằng nút Lên/Xuống, cột Hiện VI/EN có tooltip lý do ẩn).
+
+**Hệ thống** (Cài đặt, Redirect, Người dùng).
 - Form sản phẩm gồm 3 khu vực:
   - **Thông tin chung**: danh mục, mã, tab Việt/Anh cho tên, slug, mô tả, SEO; nổi bật, bật/tắt.
   - **Gallery**: nút "Thêm ảnh" mở popup thư viện media (upload / chọn nhiều ảnh), kéo-thả sắp xếp, chọn ảnh đại diện, alt Việt/Anh.
@@ -164,7 +176,7 @@ Thư mục dự án: `C:\xampp\htdocs\smacus`. Database đề xuất: `smacus`.
 
 ## 12. Trạng thái hiện tại (cập nhật 14/12/2026) — đọc để làm tiếp
 
-**Giai đoạn ADMIN đã xong: Module 0 → 15** (xem `git log`). Ngoài lộ trình đã làm thêm: CKEditor 5 cho nội dung dài; seeder demo `DemoCatalogSeeder` (4 danh mục `mau-demo-*`, 20 sản phẩm `MAU-*`), `DemoPostSeeder` (15 bài `mau-demo-tin-*`), `DemoLeadSeeder` (15 lead `[MẪU]`/`[SAMPLE]`), `DemoRedirectSeeder` (15 redirect `mau-demo`) — mỗi cái có `Remove…Seeder` tương ứng. Thương hiệu đã chốt: **Smacus**.
+**Giai đoạn ADMIN đã xong: Module 0 → 15 + Quản lý menu** (xem `git log`). Ngoài lộ trình đã làm thêm: CKEditor 5 cho nội dung dài; seeder demo `DemoCatalogSeeder` (4 danh mục `mau-demo-*`, 20 sản phẩm `MAU-*`), `DemoPostSeeder` (15 bài `mau-demo-tin-*`), `DemoLeadSeeder` (15 lead `[MẪU]`/`[SAMPLE]`), `DemoRedirectSeeder` (15 redirect `mau-demo`) — mỗi cái có `Remove…Seeder` tương ứng. Thương hiệu đã chốt: **Smacus**.
 
 **Bước tiếp theo** (khi chủ dự án nói "làm tiếp"): giao diện public — route group `{locale}` `/vi`, `/en` + layout + trang chủ, danh mục, sản phẩm, tin tức, trang tĩnh (mục 5), rồi form yêu cầu báo giá (mục 8a). Trước khi làm, hỏi chủ dự án các câu còn treo:
 - Xác nhận cấu trúc đường dẫn public trong `config/public_urls.php` (đề xuất: `/vi/danh-muc/{slug}`, `/vi/san-pham/{slug}`, `/vi/tin-tuc/chuyen-muc/{slug}`, `/vi/tin-tuc/{slug}`, `/vi/{slug}`; EN: `/en/categories`, `/en/products`, `/en/news/category`, `/en/news`, `/en/{slug}`). Redirect tự động (Module 14) dùng chính file này.
