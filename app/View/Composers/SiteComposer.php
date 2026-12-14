@@ -4,6 +4,7 @@ namespace App\View\Composers;
 
 use App\Models\Media;
 use App\Models\Menu;
+use App\Models\Page;
 use App\Models\Post;
 use App\Support\PublicUrl;
 use App\Models\Setting;
@@ -46,6 +47,14 @@ class SiteComposer
             'footer_about' => Setting::get('footer_about', $locale),
             'facebook_url' => Setting::get('facebook_url'),
             'footer_posts' => $this->latestPosts($locale),
+            // Banner "Nhận báo giá" cuối mọi trang (Giao diện → Banner).
+            'quote' => [
+                'title' => Setting::get('quote_title', $locale),
+                'text' => Setting::get('quote_text', $locale),
+                'image' => $image('quote_image_id', 'large'),
+                // Nút: trang Liên hệ nếu đã xuất bản (P5 đổi thành popup form).
+                'contact_url' => PublicUrl::visible(Page::system('contact'), $locale) ?? '#bao-gia',
+            ],
             'hotline' => $hotline,
             'hotline_href' => $hotline ? 'tel:'.preg_replace('/[^\d+]/', '', $hotline) : null,
             'email' => Setting::get('email'),

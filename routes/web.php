@@ -3,6 +3,9 @@
 use App\Http\Controllers\DocumentDownloadController;
 use App\Http\Controllers\Site\HomeController;
 use App\Http\Controllers\Site\LanguageController;
+use App\Http\Controllers\Site\NewsController;
+use App\Http\Controllers\Site\PageController;
+use App\Http\Controllers\Site\ProductController;
 use Illuminate\Support\Facades\Route;
 
 // "/" → /vi hoặc /en (tạm thời theo cookie; tự nhận diện quốc gia làm ở P8). Không cache trang này.
@@ -25,4 +28,31 @@ Route::prefix('{locale}')
     ->middleware('locale')
     ->group(function () {
         Route::get('/', HomeController::class)->name('home');
+
+        // Đường dẫn từng ngôn ngữ lấy từ config/public_urls.php (cùng mẫu với redirect tự động).
+        // Trang tĩnh /{locale}/{slug} đăng ký cuối cùng để không đè các đường dẫn khác.
+        $pages = [
+            'products_index' => [ProductController::class, 'index'],
+            'product_category' => [ProductController::class, 'category'],
+            'product' => [ProductController::class, 'show'],
+            'news_index' => [NewsController::class, 'index'],
+            'news_category' => [NewsController::class, 'category'],
+            'post' => [NewsController::class, 'show'],
+            'page' => [PageController::class, 'show'],
+        ];
+
+        foreach ($pages as $type => $action) {
+            // Gom theo đường dẫn: giống nhau ở hai ngôn ngữ (vd. /{slug}) thì chỉ 1 route.
+            $byUri = [];
+            foreach (config("public_urls.{$type}") as $locale => $pattern) {
+                $byUri[substr($pattern, strlen("/{$locale}/"))][] = $locale;
+            }
+
+            foreach ($byUri as $uri => $locales) {
+                Route::get($uri, $action)
+                    ->whereIn('locale', $locales)
+                    ->where('slug', '[A-Za-z0-9_\-]+')
+                    ->name($type.'.'.implode('-', $locales));
+            }
+        }
     });

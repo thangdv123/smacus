@@ -10,6 +10,9 @@
     $pageTitle = $title ? $title.' | '.$site['brand'] : $site['name'];
     $languages = __('site.languages');
     $quoteUrl = '#bao-gia';
+    // Mục menu đang xem: đúng trang, hoặc trang con của nó (vd. /vi/san-pham/abc thuộc /vi/san-pham). Trang chủ chỉ khớp đúng.
+    $currentPath = '/'.trim(request()->path(), '/');
+    $isActive = fn (?string $url): bool => $url && ($currentPath === $url || ($url !== '/'.$locale && str_starts_with($currentPath, rtrim($url, '/').'/')));
 @endphp
 <!DOCTYPE html>
 <html lang="{{ $locale }}">
@@ -96,7 +99,7 @@
                         <li class="group/l1 relative">
                             <a href="{{ $item['url'] }}" @if ($item['new_tab']) target="_blank" rel="noopener" @endif
                                @class(['flex items-center gap-1 px-3 py-8 font-display text-[17px] font-semibold uppercase tracking-wide transition hover:text-brand-light',
-                                       'text-brand-light' => request()->is(ltrim($item['url'], '/'))])>
+                                       'text-brand-light' => $isActive($item['url'])])>
                                 {{ $item['label'] }}
                                 @if ($item['children'])
                                     <x-site.icon name="chevron-down" class="size-3" />
@@ -188,6 +191,29 @@
         {{ $slot }}
     </main>
 
+    {{-- ===== Banner "Nhận báo giá" — mọi trang (nút Nhận báo giá trên header trỏ về #bao-gia). Form đầy đủ ở P5. ===== --}}
+    <section id="bao-gia" class="relative isolate scroll-mt-24 overflow-hidden bg-ink">
+        @if ($site['quote']['image'])
+            <img src="{{ $site['quote']['image'] }}" alt="" loading="lazy" class="absolute inset-0 -z-10 size-full object-cover">
+            <div class="absolute inset-0 -z-10 bg-gradient-to-r from-ink/30 via-ink/70 to-ink/90"></div>
+        @else
+            <div class="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_left,_#24508f,_#10264a_65%)]"></div>
+        @endif
+        <div class="container-site grid min-h-[420px] items-center py-16 lg:grid-cols-2">
+            <div class="lg:col-start-2">
+                <h2 class="text-center font-display text-3xl font-semibold uppercase text-white">{{ $site['quote']['title'] ?: __('site.home.quote_title') }}</h2>
+                <div class="mt-5 space-y-3 text-[15px] leading-7 text-neutral-100">
+                    {!! nl2br(e($site['quote']['text'] ?: __('site.home.quote_text'))) !!}
+                </div>
+                <div class="mt-8 flex flex-wrap justify-center gap-3">
+                    <a href="{{ $site['quote']['contact_url'] }}" class="btn-brand !px-10 !py-3.5 !normal-case !font-sans !text-base !font-medium" data-event="open_quote">{{ __('site.home.quote_button') }}</a>
+                    @if ($site['hotline'])
+                        <a href="{{ $site['hotline_href'] }}" class="btn-outline-light !py-3.5" data-event="click_call"><x-site.icon name="phone" /> {{ $site['hotline'] }}</a>
+                    @endif
+                </div>
+            </div>
+        </div>
+    </section>
     {{-- ===== Footer (bố cục theo bản tham khảo: dòng liên kết → 3 cột → bản quyền) ===== --}}
     <footer class="border-t border-white/10 bg-ink pb-20 text-sm text-neutral-300 lg:pb-0">
         @if ($site['footer_menu'])

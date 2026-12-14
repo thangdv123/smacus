@@ -315,27 +315,4 @@
         </section>
     @endif
 
-    {{-- 10. Banner báo giá (form đầy đủ ở P5) --}}
-    <section id="bao-gia" class="relative isolate scroll-mt-24 overflow-hidden bg-ink">
-        @if ($quote['image'])
-            <img src="{{ $quote['image'] }}" alt="" loading="lazy" class="absolute inset-0 -z-10 size-full object-cover">
-            <div class="absolute inset-0 -z-10 bg-gradient-to-r from-ink/30 via-ink/70 to-ink/90"></div>
-        @else
-            <div class="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_left,_#24508f,_#10264a_65%)]"></div>
-        @endif
-        <div class="container-site grid min-h-[420px] items-center py-16 lg:grid-cols-2">
-            <div class="lg:col-start-2">
-                <h2 class="text-center font-display text-3xl font-semibold uppercase text-white">{{ $quote['title'] ?: __('site.home.quote_title') }}</h2>
-                <div class="mt-5 space-y-3 text-[15px] leading-7 text-neutral-100">
-                    {!! nl2br(e($quote['text'] ?: __('site.home.quote_text'))) !!}
-                </div>
-                <div class="mt-8 flex flex-wrap justify-center gap-3">
-                    <a href="{{ $quote['contact_url'] }}" class="btn-brand !px-10 !py-3.5 !normal-case !font-sans !text-base !font-medium" data-event="open_quote">{{ __('site.home.quote_button') }}</a>
-                    @if ($site['hotline'])
-                        <a href="{{ $site['hotline_href'] }}" class="btn-outline-light !py-3.5" data-event="click_call"><x-site.icon name="phone" /> {{ $site['hotline'] }}</a>
-                    @endif
-                </div>
-            </div>
-        </div>
-    </section>
 </x-layouts.site>

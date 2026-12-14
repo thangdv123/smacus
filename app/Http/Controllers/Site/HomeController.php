@@ -7,12 +7,12 @@ use App\Http\Controllers\Controller;
 use App\Models\HomeBlock;
 use App\Models\Media;
 use App\Models\NewsCategory;
-use App\Models\Page;
 use App\Models\Post;
 use App\Models\Product;
 use App\Models\ProductCategory;
 use App\Models\Setting;
 use App\Support\PublicUrl;
+use App\Support\SiteCards;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
@@ -51,12 +51,6 @@ class HomeController extends Controller
             'slogan' => [
                 'title' => Setting::get('slogan_title', $this->locale),
                 'subtitle' => Setting::get('slogan_subtitle', $this->locale),
-            ],
-            'quote' => [
-                'title' => Setting::get('quote_title', $this->locale),
-                'text' => Setting::get('quote_text', $this->locale),
-                'image' => $this->mediaUrl(Setting::get('quote_image_id'), 'large'),
-                'contact_url' => $this->contactUrl(),
             ],
         ]);
     }
@@ -153,42 +147,24 @@ class HomeController extends Controller
             ->where('is_active', true)
             ->whereHas('translations', $this->published())
             ->whereHas('category', fn (Builder $q) => $q->whereNull('deleted_at'))
-            ->with(['translations', 'coverImage.media', 'coverImage.translations', 'attributeValues.attribute.translations', 'attributeValues.translations'])
+            ->with(SiteCards::PRODUCT_WITH)
             ->orderByDesc('is_featured')
             ->orderBy('sort_order')
             ->latest('id')
             ->limit(6);
 
-        $tabs = ['all' => ['label' => __('site.all'), 'products' => $query()->get()->map(fn ($p) => $this->productCard($p))]];
+        $tabs = ['all' => ['label' => __('site.all'), 'products' => $query()->get()->map(fn ($p) => SiteCards::product($p, $this->locale))]];
 
         foreach ($categories as $category) {
             $ids = [$category['id'], ...$category['model']->descendantIds()];
             $products = $query()->whereIn('product_category_id', $ids)->get();
 
             if ($products->isNotEmpty()) {
-                $tabs[(string) $category['id']] = ['label' => $category['name'], 'products' => $products->map(fn ($p) => $this->productCard($p))];
+                $tabs[(string) $category['id']] = ['label' => $category['name'], 'products' => $products->map(fn ($p) => SiteCards::product($p, $this->locale))];
             }
         }
 
         return $tabs['all']['products']->isEmpty() ? [] : $tabs;
-    }
-
-    private function productCard(Product $product): array
-    {
-        $t = $product->translate($this->locale);
-
-        return [
-            'name' => $t->name,
-            'code' => $product->code,
-            'url' => PublicUrl::forModel($product, $this->locale),
-            'image' => $product->coverImage?->media?->url('medium'),
-            'alt' => $product->coverImage?->altFor($this->locale) ?: $t->name,
-            // 2 thuộc tính đầu (vd. Kích thước / Độ dày), giống dòng "Diện tích / Chi phí" của bản tham khảo.
-            'specs' => $product->attributeValues->take(2)->map(fn ($v) => [
-                'name' => $v->attribute?->translate($this->locale, false)?->name ?? $v->attribute?->translate('vi', false)?->name,
-                'value' => $v->valueFor($this->locale),
-            ])->filter(fn ($s) => filled($s['name']) && filled($s['value']))->values()->all(),
-        ];
     }
 
     /** Băng chuyền "Công trình": bài trong chuyên mục Công trình (slug vi "cong-trinh"); chưa có thì lấy tin mới. */
@@ -227,15 +203,5 @@ class HomeController extends Controller
                 'alt' => $post->coverImage?->translate($this->locale, false)?->alt ?: $t->title,
             ];
         })];
-    }
-
-    /** Nút "Đăng ký nhận báo giá": trang Liên hệ nếu đã xuất bản (P5 đổi thành popup form). */
-    private function contactUrl(): string
-    {
-        $contact = Page::system('contact');
-
-        return ($contact && $contact->translate($this->locale, false)?->is_published)
-            ? PublicUrl::forModel($contact, $this->locale)
-            : '#lien-he';
     }
 }

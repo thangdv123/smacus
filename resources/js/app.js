@@ -68,6 +68,33 @@ document.addEventListener('DOMContentLoaded', () => {
         play();
     });
 
+    // Gallery sản phẩm: bấm ảnh nhỏ / nút ‹ › để đổi ảnh lớn.
+    document.querySelectorAll('[data-gallery]').forEach((gallery) => {
+        const main = gallery.querySelector('[data-gallery-main]');
+        const thumbs = [...gallery.querySelectorAll('[data-gallery-thumb]')];
+        if (!main || thumbs.length < 2) return;
+        let current = 0;
+        const show = (index) => {
+            current = (index + thumbs.length) % thumbs.length;
+            const thumb = thumbs[current];
+            main.src = thumb.dataset.src;
+            main.alt = thumb.dataset.alt;
+            thumbs.forEach((t, i) => {
+                t.classList.toggle('border-brand', i === current);
+                t.classList.toggle('border-transparent', i !== current);
+            });
+            thumb.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' });
+        };
+        thumbs.forEach((thumb, i) => thumb.addEventListener('click', () => show(i)));
+        gallery.querySelector('[data-gallery-prev]')?.addEventListener('click', () => show(current - 1));
+        gallery.querySelector('[data-gallery-next]')?.addEventListener('click', () => show(current + 1));
+    });
+
+    // Ô sắp xếp: đổi là tải lại danh sách.
+    document.querySelectorAll('form[data-auto-submit] select').forEach((select) => {
+        select.addEventListener('change', () => select.form.submit());
+    });
+
     // Băng chuyền: [data-carousel] > [data-track] (cuộn ngang, snap) + nút [data-prev]/[data-next].
     document.querySelectorAll('[data-carousel]').forEach((carousel) => {
         const track = carousel.querySelector('[data-track]');
