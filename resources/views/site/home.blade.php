@@ -5,7 +5,7 @@
     // Slogan: phần trong *...* được tô màu.
     $highlight = fn (?string $text) => preg_replace('/\*(.+?)\*/u', '<span class="text-brand">$1</span>', e((string) $text));
 @endphp
-<x-layouts.site :description="$hero['subtitle']">
+<x-layouts.site :description="$hero['subtitle']" :quote-form="true">
 
     {{-- 1. Banner: slide (Khối trang chủ → Slide banner); chưa có slide thì dùng banner trong Cài đặt --}}
     @if ($slides->isNotEmpty())

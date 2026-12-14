@@ -6,6 +6,7 @@ use App\Http\Controllers\Site\LanguageController;
 use App\Http\Controllers\Site\NewsController;
 use App\Http\Controllers\Site\PageController;
 use App\Http\Controllers\Site\ProductController;
+use App\Http\Controllers\Site\QuoteController;
 use Illuminate\Support\Facades\Route;
 
 // "/" → /vi hoặc /en (tạm thời theo cookie; tự nhận diện quốc gia làm ở P8). Không cache trang này.
@@ -28,6 +29,17 @@ Route::prefix('{locale}')
     ->middleware('locale')
     ->group(function () {
         Route::get('/', HomeController::class)->name('home');
+
+        // Form yêu cầu báo giá: gửi (POST, giới hạn tần suất 'quote') + trang cảm ơn.
+        foreach (['vi', 'en'] as $locale) {
+            Route::post(substr(config("public_urls.quote_submit.{$locale}"), 4), [QuoteController::class, 'store'])
+                ->where('locale', $locale)
+                ->middleware('throttle:quote')
+                ->name("quote.store.{$locale}");
+            Route::get(substr(config("public_urls.quote_thanks.{$locale}"), 4), [QuoteController::class, 'thanks'])
+                ->where('locale', $locale)
+                ->name("quote.thanks.{$locale}");
+        }
 
         // Đường dẫn từng ngôn ngữ lấy từ config/public_urls.php (cùng mẫu với redirect tự động).
         // Trang tĩnh /{locale}/{slug} đăng ký cuối cùng để không đè các đường dẫn khác.

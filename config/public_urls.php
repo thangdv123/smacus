@@ -27,6 +27,16 @@ return [
         'en' => '/en/news',
     ],
 
+    // Form yêu cầu báo giá (P5): địa chỉ gửi (POST) và trang cảm ơn.
+    'quote_submit' => [
+        'vi' => '/vi/bao-gia',
+        'en' => '/en/quote',
+    ],
+    'quote_thanks' => [
+        'vi' => '/vi/bao-gia/cam-on',
+        'en' => '/en/quote/thank-you',
+    ],
+
     'product_category' => [
         'vi' => '/vi/danh-muc/{slug}',
         'en' => '/en/categories/{slug}',

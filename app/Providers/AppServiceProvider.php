@@ -39,6 +39,14 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // Form yêu cầu báo giá: tối đa 3 lần / phút và 20 lần / ngày cho mỗi IP.
+        \Illuminate\Support\Facades\RateLimiter::for('quote', fn (\Illuminate\Http\Request $request) => [
+            \Illuminate\Cache\RateLimiting\Limit::perMinute(3)->by('quote-m:'.$request->ip())
+                ->response(fn () => $this->tooManyQuotes($request)),
+            \Illuminate\Cache\RateLimiting\Limit::perDay(20)->by('quote-d:'.$request->ip())
+                ->response(fn () => $this->tooManyQuotes($request)),
+        ]);
+
         // Module 13: sản phẩm / nội dung chỉ admin. (Lead, User: LeadPolicy, UserPolicy tự nhận theo tên.)
         foreach ([Product::class, ProductCategory::class, Attribute::class, NewsCategory::class, Post::class, Page::class, Faq::class, Document::class, Media::class, MediaFolder::class, Redirect::class, Menu::class, MenuItem::class, HomeBlock::class] as $model) {
             Gate::policy($model, AdminOnlyPolicy::class);
@@ -61,5 +69,15 @@ class AppServiceProvider extends ServiceProvider
         FilamentAsset::register([
             Css::make('media-library', resource_path('css/media-library.css')),
         ]);
+    }
+
+    /** Gửi form quá nhiều lần: báo lỗi dễ hiểu (JSON cho popup, quay lại form cho POST thường). */
+    private function tooManyQuotes(\Illuminate\Http\Request $request): \Symfony\Component\HttpFoundation\Response
+    {
+        $message = __('site.quote_form.errors.too_many');
+
+        return $request->expectsJson()
+            ? response()->json(['ok' => false, 'errors' => ['form' => [$message]]], 429)
+            : back()->withInput()->withErrors(['form' => $message]);
     }
 }

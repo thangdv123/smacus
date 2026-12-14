@@ -95,6 +95,128 @@ document.addEventListener('DOMContentLoaded', () => {
         select.addEventListener('change', () => select.form.submit());
     });
 
+    // ---- Form yêu cầu báo giá (CLAUDE.md mục 8a) ----
+    // Nguồn khách: lưu UTM / gclid / trang giới thiệu của lần vào đầu tiên (30 ngày) để gắn vào lead.
+    const ATTR_KEY = 'smacus_attr';
+    const ATTR_DAYS = 30;
+    const readAttr = () => {
+        try {
+            const data = JSON.parse(localStorage.getItem(ATTR_KEY) || 'null');
+            return data && Date.now() - data.ts < ATTR_DAYS * 864e5 ? data : null;
+        } catch { return null; }
+    };
+    (() => {
+        const params = new URLSearchParams(location.search);
+        const fromAd = ['utm_source', 'utm_medium', 'utm_campaign', 'gclid'].some((k) => params.get(k));
+        const external = document.referrer && !document.referrer.startsWith(location.origin);
+        if (!fromAd && (readAttr() || !external)) return;
+        const data = { ts: Date.now(), referrer: external ? document.referrer : '' };
+        ['utm_source', 'utm_medium', 'utm_campaign', 'gclid'].forEach((k) => { data[k] = params.get(k) || ''; });
+        try { localStorage.setItem(ATTR_KEY, JSON.stringify(data)); } catch { /* chế độ ẩn danh */ }
+    })();
+    const fillAttr = (form) => {
+        const data = readAttr() || {};
+        form.querySelectorAll('[data-attr]').forEach((input) => {
+            input.value = input.dataset.attr === 'source_url' ? location.href : (data[input.dataset.attr] || '');
+        });
+    };
+
+    const track = (name, params = {}) => {
+        window.dataLayer = window.dataLayer || [];
+        window.dataLayer.push({ event: name, ...params });
+        if (typeof window.gtag === 'function') window.gtag('event', name, params);
+    };
+
+    const setProduct = (form, id, name) => {
+        const idInput = form.querySelector('[data-quote-product-id]');
+        const box = form.querySelector('[data-quote-product]');
+        if (!idInput || !box) return;
+        idInput.value = id || '';
+        box.querySelector('[data-quote-product-name]').textContent = name || '';
+        box.classList.toggle('hidden', !id);
+    };
+
+    const resetWrapper = (wrapper) => {
+        wrapper.querySelector('[data-quote-form]')?.classList.remove('hidden');
+        wrapper.querySelector('[data-quote-success]')?.classList.add('hidden');
+    };
+
+    // Popup: mở từ mọi nút data-event="open_quote" (header, nút nổi, banner, trang sản phẩm…).
+    const dialog = document.querySelector('[data-quote-dialog]');
+    if (dialog && typeof dialog.showModal === 'function') {
+        const popupForm = dialog.querySelector('[data-quote-form]');
+        document.addEventListener('click', (e) => {
+            const trigger = e.target.closest('[data-event="open_quote"]');
+            if (!trigger) return;
+            e.preventDefault();
+            document.querySelector('[data-nav-panel]:not(.hidden) [data-nav-close]')?.click();
+            resetWrapper(dialog.querySelector('[data-quote-wrapper]'));
+            setProduct(popupForm, trigger.dataset.productId, trigger.dataset.productName);
+            dialog.showModal();
+            track('open_quote', { product_id: trigger.dataset.productId || undefined });
+            setTimeout(() => popupForm.querySelector('input[name="name"]')?.focus(), 50);
+        });
+        dialog.querySelectorAll('[data-quote-close]').forEach((b) => b.addEventListener('click', () => dialog.close()));
+        // Bấm ra ngoài khung (nền mờ) thì đóng.
+        dialog.addEventListener('click', (e) => { if (e.target === dialog) dialog.close(); });
+    }
+
+    // Gửi form bằng fetch: lỗi hiện ngay dưới từng ô, thành công hiện lời cảm ơn tại chỗ.
+    document.querySelectorAll('[data-quote-form]').forEach((form) => {
+        const wrapper = form.closest('[data-quote-wrapper]');
+        const button = form.querySelector('[data-quote-submit]');
+        const showErrors = (errors) => {
+            form.querySelectorAll('[data-error-for]').forEach((p) => { p.textContent = ''; });
+            form.querySelectorAll('[aria-invalid]').forEach((el) => el.removeAttribute('aria-invalid'));
+            let first = null;
+            Object.entries(errors || {}).forEach(([field, messages]) => {
+                const target = form.querySelector(`[data-error-for="${field}"]`) || form.querySelector('[data-error-for="form"]');
+                if (target) target.textContent = [].concat(messages)[0];
+                const input = form.querySelector(`[name="${field}"]`);
+                if (input) { input.setAttribute('aria-invalid', 'true'); first ??= input; }
+            });
+            first?.focus();
+        };
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            fillAttr(form);
+            button.disabled = true;
+            button.textContent = button.dataset.sending;
+            try {
+                const response = await fetch(form.action, {
+                    method: 'POST',
+                    body: new FormData(form),
+                    headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+                    credentials: 'same-origin',
+                });
+                const data = await response.json().catch(() => ({}));
+                if (response.ok && data.ok) {
+                    showErrors({});
+                    const productId = form.querySelector('[data-quote-product-id]')?.value;
+                    form.reset();
+                    form.classList.add('hidden');
+                    const success = wrapper.querySelector('[data-quote-success]');
+                    success.classList.remove('hidden');
+                    success.focus();
+                    track('submit_quote', { form_location: form.closest('dialog') ? 'popup' : 'page', product_id: productId || undefined });
+                } else {
+                    showErrors(data.errors || { form: [form.dataset.error || ''] });
+                    if (!data.errors) form.querySelector('[data-error-for="form"]').textContent = document.documentElement.lang === 'vi'
+                        ? 'Chưa gửi được (phiên làm việc hết hạn). Vui lòng tải lại trang và gửi lại.'
+                        : 'Could not send (session expired). Please reload the page and try again.';
+                }
+            } catch {
+                form.querySelector('[data-error-for="form"]').textContent = document.documentElement.lang === 'vi'
+                    ? 'Mất kết nối. Vui lòng thử lại hoặc gọi hotline.'
+                    : 'Connection error. Please try again.';
+            } finally {
+                button.disabled = false;
+                button.textContent = button.dataset.label;
+            }
+        });
+    });
+
     // Băng chuyền: [data-carousel] > [data-track] (cuộn ngang, snap) + nút [data-prev]/[data-next].
     document.querySelectorAll('[data-carousel]').forEach((carousel) => {
         const track = carousel.querySelector('[data-track]');

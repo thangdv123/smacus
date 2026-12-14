@@ -3,6 +3,11 @@
     'description' => null,
     // Trang tương ứng ở ngôn ngữ kia (nút chọn ngôn ngữ). Mặc định: trang chủ.
     'alternates' => [],
+    // Banner "Nhận báo giá" cuối trang (trang Liên hệ tắt vì đã có form) và form ngay trong banner (trang chủ).
+    'quoteBanner' => true,
+    'quoteForm' => false,
+    // Trang không index (vd. trang cảm ơn).
+    'noindex' => false,
 ])
 @php
     $locale = $site['locale'];
@@ -27,6 +32,9 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Dancing+Script:wght@600&family=Roboto:wght@300;400;500;700&display=swap&subset=vietnamese">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @if ($noindex)
+        <meta name="robots" content="noindex, follow">
+    @endif
     {{ $head ?? '' }}
 </head>
 <body class="min-h-screen">
@@ -191,29 +199,41 @@
         {{ $slot }}
     </main>
 
-    {{-- ===== Banner "Nhận báo giá" — mọi trang (nút Nhận báo giá trên header trỏ về #bao-gia). Form đầy đủ ở P5. ===== --}}
-    <section id="bao-gia" class="relative isolate scroll-mt-24 overflow-hidden bg-ink">
-        @if ($site['quote']['image'])
-            <img src="{{ $site['quote']['image'] }}" alt="" loading="lazy" class="absolute inset-0 -z-10 size-full object-cover">
-            <div class="absolute inset-0 -z-10 bg-gradient-to-r from-ink/30 via-ink/70 to-ink/90"></div>
-        @else
-            <div class="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_left,_#24508f,_#10264a_65%)]"></div>
-        @endif
-        <div class="container-site grid min-h-[420px] items-center py-16 lg:grid-cols-2">
-            <div class="lg:col-start-2">
-                <h2 class="text-center font-display text-3xl font-semibold uppercase text-white">{{ $site['quote']['title'] ?: __('site.home.quote_title') }}</h2>
-                <div class="mt-5 space-y-3 text-[15px] leading-7 text-neutral-100">
-                    {!! nl2br(e($site['quote']['text'] ?: __('site.home.quote_text'))) !!}
+    {{-- ===== Banner "Nhận báo giá" (Giao diện → Banner). Trang chủ: form ngay trong banner; trang khác: nút mở popup. ===== --}}
+    @if ($quoteBanner)
+        <section id="bao-gia" class="relative isolate scroll-mt-24 overflow-hidden bg-ink">
+            @if ($site['quote']['image'])
+                <img src="{{ $site['quote']['image'] }}" alt="" loading="lazy" class="absolute inset-0 -z-10 size-full object-cover">
+                <div class="absolute inset-0 -z-10 bg-gradient-to-r from-ink/30 via-ink/70 to-ink/90"></div>
+            @else
+                <div class="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_left,_#24508f,_#10264a_65%)]"></div>
+            @endif
+            <div @class(['container-site grid items-center gap-10 py-16 lg:grid-cols-2', 'min-h-[420px]' => ! $quoteForm])>
+                <div @class(['lg:col-start-2' => ! $quoteForm])>
+                    <h2 @class(['font-display text-3xl font-semibold uppercase text-white', 'text-center' => ! $quoteForm])>{{ $site['quote']['title'] ?: __('site.home.quote_title') }}</h2>
+                    <div class="mt-5 space-y-3 text-[15px] leading-7 text-neutral-100">
+                        {!! nl2br(e($site['quote']['text'] ?: __('site.home.quote_text'))) !!}
+                    </div>
+                    <div @class(['mt-8 flex flex-wrap gap-3', 'justify-center' => ! $quoteForm])>
+                        @unless ($quoteForm)
+                            <a href="#bao-gia" class="btn-brand !px-10 !py-3.5 !normal-case !font-sans !text-base !font-medium" data-event="open_quote">{{ __('site.home.quote_button') }}</a>
+                        @endunless
+                        @if ($site['hotline'])
+                            <a href="{{ $site['hotline_href'] }}" class="btn-outline-light !py-3.5" data-event="click_call"><x-site.icon name="phone" /> {{ $site['hotline'] }}</a>
+                        @endif
+                    </div>
                 </div>
-                <div class="mt-8 flex flex-wrap justify-center gap-3">
-                    <a href="{{ $site['quote']['contact_url'] }}" class="btn-brand !px-10 !py-3.5 !normal-case !font-sans !text-base !font-medium" data-event="open_quote">{{ __('site.home.quote_button') }}</a>
-                    @if ($site['hotline'])
-                        <a href="{{ $site['hotline_href'] }}" class="btn-outline-light !py-3.5" data-event="click_call"><x-site.icon name="phone" /> {{ $site['hotline'] }}</a>
-                    @endif
-                </div>
+                @if ($quoteForm)
+                    <div class="bg-white p-6 shadow-xl sm:p-8 lg:order-last">
+                        <p class="mb-1 font-display text-2xl font-semibold uppercase text-ink">{{ __('site.quote_form.title') }}</p>
+                        <p class="mb-5 text-sm text-neutral-600">{{ __('site.quote_form.intro') }}</p>
+                        <x-site.quote-form id="quote-inline" />
+                    </div>
+                @endif
             </div>
-        </div>
-    </section>
+        </section>
+    @endif
+
     {{-- ===== Footer (bố cục theo bản tham khảo: dòng liên kết → 3 cột → bản quyền) ===== --}}
     <footer class="border-t border-white/10 bg-ink pb-20 text-sm text-neutral-300 lg:pb-0">
         @if ($site['footer_menu'])
@@ -310,5 +330,20 @@
             </a>
         @endforeach
     </div>
+
+    {{-- ===== Popup "Nhận báo giá" — mở từ mọi nút có data-event="open_quote" ===== --}}
+    <dialog id="quote-dialog" class="m-auto w-[min(100%-1.5rem,34rem)] max-h-[calc(100dvh-1.5rem)] overflow-y-auto bg-white p-0 shadow-2xl backdrop:bg-ink/70 backdrop:backdrop-blur-[2px]"
+            aria-labelledby="quote-dialog-title" data-quote-dialog>
+        <div class="flex items-start justify-between gap-4 bg-ink px-6 py-4 text-white">
+            <div>
+                <p id="quote-dialog-title" class="font-display text-2xl font-semibold uppercase">{{ __('site.quote_form.title') }}</p>
+                <p class="text-sm text-neutral-300">{{ __('site.quote_form.intro') }}</p>
+            </div>
+            <button type="button" class="-mr-2 p-2 text-neutral-300 hover:text-white" data-quote-close aria-label="{{ __('site.close') }}"><x-site.icon name="x" class="size-6" /></button>
+        </div>
+        <div class="p-6">
+            <x-site.quote-form id="quote-popup" />
+        </div>
+    </dialog>
 </body>
 </html>

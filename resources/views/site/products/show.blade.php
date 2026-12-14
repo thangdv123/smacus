@@ -53,7 +53,7 @@
 
                 <div class="mt-8 grid gap-3 sm:grid-cols-2">
                     <a href="#bao-gia" class="flex flex-col items-center justify-center bg-brand px-4 py-3 text-center text-white transition hover:bg-brand-dark"
-                       data-event="open_quote" data-product-id="{{ $product->id }}">
+                       data-event="open_quote" data-product-id="{{ $product->id }}" data-product-name="{{ $product->code }} — {{ $name }}">
                         <span class="font-display text-lg font-semibold uppercase tracking-wide">{{ __('site.get_quote') }}</span>
                         <span class="text-xs text-white/80">{{ __('site.products.quote') }}</span>
                     </a>
