@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Controllers\Site\Concerns\LoadsFaqs;
 use App\Models\Page;
 use App\Support\HtmlSanitizer;
+use App\Support\LeadForms;
 use App\Support\PublicUrl;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
@@ -13,6 +14,7 @@ use Illuminate\Support\Str;
 
 /**
  * Trang tĩnh: /vi/{slug}, /en/{slug} (Giới thiệu, Liên hệ, OEM…). Route này đặt cuối cùng.
+ * Trang Liên hệ có form báo giá; trang đại lý / xuất khẩu / OEM có form riêng (App\Support\LeadForms).
  */
 class PageController extends Controller
 {
@@ -39,6 +41,8 @@ class PageController extends Controller
             'content' => HtmlSanitizer::clean($t->content),
             'faqs' => $this->faqs($page, $locale),
             'isContact' => $page->key === 'contact',
+            // Trang Đăng ký đại lý / Xuất khẩu / Gia công OEM có form riêng (P6).
+            'leadForm' => LeadForms::forPage($page->key),
             'breadcrumbs' => [['label' => $t->title]],
             'alternates' => PublicUrl::alternates([$page]),
         ]);

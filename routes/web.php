@@ -3,10 +3,12 @@
 use App\Http\Controllers\DocumentDownloadController;
 use App\Http\Controllers\Site\HomeController;
 use App\Http\Controllers\Site\LanguageController;
+use App\Http\Controllers\Site\LeadFormController;
 use App\Http\Controllers\Site\NewsController;
 use App\Http\Controllers\Site\PageController;
 use App\Http\Controllers\Site\ProductController;
 use App\Http\Controllers\Site\QuoteController;
+use App\Support\LeadForms;
 use Illuminate\Support\Facades\Route;
 
 // "/" → /vi hoặc /en (tạm thời theo cookie; tự nhận diện quốc gia làm ở P8). Không cache trang này.
@@ -39,6 +41,17 @@ Route::prefix('{locale}')
             Route::get(substr(config("public_urls.quote_thanks.{$locale}"), 4), [QuoteController::class, 'thanks'])
                 ->where('locale', $locale)
                 ->name("quote.thanks.{$locale}");
+
+            // Các form khác (đại lý, RFQ, xin mẫu, OEM): chung giới hạn tần suất với form báo giá.
+            Route::post(str_replace('{slug}', '{form}', substr(config("public_urls.lead_submit.{$locale}"), 4)), [LeadFormController::class, 'store'])
+                ->where('locale', $locale)
+                ->whereIn('form', array_keys(LeadForms::FORMS))
+                ->middleware('throttle:quote')
+                ->name("lead.store.{$locale}");
+            Route::get(str_replace('{slug}', '{form}', substr(config("public_urls.lead_thanks.{$locale}"), 4)), [LeadFormController::class, 'thanks'])
+                ->where('locale', $locale)
+                ->whereIn('form', array_keys(LeadForms::FORMS))
+                ->name("lead.thanks.{$locale}");
         }
 
         // Đường dẫn từng ngôn ngữ lấy từ config/public_urls.php (cùng mẫu với redirect tự động).

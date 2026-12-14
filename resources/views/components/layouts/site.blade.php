@@ -335,18 +335,8 @@
     </div>
 
     {{-- ===== Popup "Nhận báo giá" — mở từ mọi nút có data-event="open_quote" ===== --}}
-    <dialog id="quote-dialog" class="m-auto w-[min(100%-1.5rem,34rem)] max-h-[calc(100dvh-1.5rem)] overflow-y-auto bg-white p-0 shadow-2xl backdrop:bg-ink/70 backdrop:backdrop-blur-[2px]"
-            aria-labelledby="quote-dialog-title" data-quote-dialog>
-        <div class="flex items-start justify-between gap-4 bg-ink px-6 py-4 text-white">
-            <div>
-                <p id="quote-dialog-title" class="font-display text-2xl font-semibold uppercase">{{ __('site.quote_form.title') }}</p>
-                <p class="text-sm text-neutral-300">{{ __('site.quote_form.intro') }}</p>
-            </div>
-            <button type="button" class="-mr-2 p-2 text-neutral-300 hover:text-white" data-quote-close aria-label="{{ __('site.close') }}"><x-site.icon name="x" class="size-6" /></button>
-        </div>
-        <div class="p-6">
-            <x-site.quote-form id="quote-popup" />
-        </div>
-    </dialog>
+    <x-site.form-dialog name="quote" :title="__('site.quote_form.title')" :intro="__('site.quote_form.intro')">
+        <x-site.quote-form id="quote-popup" />
+    </x-site.form-dialog>
 </body>
 </html>

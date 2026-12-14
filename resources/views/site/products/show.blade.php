@@ -64,6 +64,13 @@
                         </a>
                     @endif
                 </div>
+                {{-- Xin mẫu (form tiếng Anh, CLAUDE.md mục 8) --}}
+                @if (app()->getLocale() === 'en')
+                    <a href="#sample-dialog" class="mt-3 flex items-center justify-center gap-2 border border-brand-dark px-4 py-2.5 font-display text-base font-semibold uppercase tracking-wide text-brand-dark transition hover:bg-brand-dark hover:text-white"
+                       data-event="open_sample" data-product-id="{{ $product->id }}" data-product-name="{{ $product->code }} — {{ $name }}">
+                        <x-site.icon name="check-badge" class="size-5" /> {{ __('site.lead_forms.sample.open') }}
+                    </a>
+                @endif
                 @if ($site['zalo_href'] || $site['whatsapp_href'])
                     <div class="mt-3 flex flex-wrap gap-4 text-sm">
                         @if ($site['zalo_href'])<a href="{{ $site['zalo_href'] }}" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 text-brand-dark hover:underline" data-event="click_zalo"><x-site.icon name="chat" class="size-4" /> Zalo</a>@endif
@@ -167,5 +174,11 @@
                 </div>
             </div>
         </section>
+    @endif
+
+    @if (app()->getLocale() === 'en')
+        <x-site.form-dialog name="sample" :title="__('site.lead_forms.sample.title')" :intro="__('site.lead_forms.sample.intro')">
+            <x-site.lead-form form="sample" id="sample-popup" :product-id="$product->id" :product-name="$product->code.' — '.$name" />
+        </x-site.form-dialog>
     @endif
 </x-layouts.site>

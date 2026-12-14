@@ -37,6 +37,16 @@ return [
         'en' => '/en/quote/thank-you',
     ],
 
+    // Các form khác (P6): {slug} = tên form trong App\Support\LeadForms (dealer, export-rfq, sample, oem).
+    'lead_submit' => [
+        'vi' => '/vi/gui-yeu-cau/{slug}',
+        'en' => '/en/request/{slug}',
+    ],
+    'lead_thanks' => [
+        'vi' => '/vi/cam-on/{slug}',
+        'en' => '/en/thank-you/{slug}',
+    ],
+
     'product_category' => [
         'vi' => '/vi/danh-muc/{slug}',
         'en' => '/en/categories/{slug}',

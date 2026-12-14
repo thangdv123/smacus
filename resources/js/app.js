@@ -141,25 +141,27 @@ document.addEventListener('DOMContentLoaded', () => {
         wrapper.querySelector('[data-quote-success]')?.classList.add('hidden');
     };
 
-    // Popup: mở từ mọi nút data-event="open_quote" (header, nút nổi, banner, trang sản phẩm…).
-    const dialog = document.querySelector('[data-quote-dialog]');
-    if (dialog && typeof dialog.showModal === 'function') {
+    // Popup form: <dialog data-quote-dialog="quote|sample">, mở từ nút data-event="open_quote" / "open_sample"
+    // (header, nút nổi, banner, trang sản phẩm…). Nút có data-product-id / data-product-name thì tự gắn sản phẩm.
+    document.querySelectorAll('dialog[data-quote-dialog]').forEach((dialog) => {
+        if (typeof dialog.showModal !== 'function') return;
+        const name = dialog.dataset.quoteDialog || 'quote';
         const popupForm = dialog.querySelector('[data-quote-form]');
         document.addEventListener('click', (e) => {
-            const trigger = e.target.closest('[data-event="open_quote"]');
+            const trigger = e.target.closest(`[data-event="open_${name}"]`);
             if (!trigger) return;
             e.preventDefault();
             document.querySelector('[data-nav-panel]:not(.hidden) [data-nav-close]')?.click();
             resetWrapper(dialog.querySelector('[data-quote-wrapper]'));
             setProduct(popupForm, trigger.dataset.productId, trigger.dataset.productName);
             dialog.showModal();
-            track('open_quote', { product_id: trigger.dataset.productId || undefined });
+            track(`open_${name}`, { product_id: trigger.dataset.productId || undefined });
             setTimeout(() => popupForm.querySelector('input[name="name"]')?.focus(), 50);
         });
         dialog.querySelectorAll('[data-quote-close]').forEach((b) => b.addEventListener('click', () => dialog.close()));
         // Bấm ra ngoài khung (nền mờ) thì đóng.
         dialog.addEventListener('click', (e) => { if (e.target === dialog) dialog.close(); });
-    }
+    });
 
     // Gửi form bằng fetch: lỗi hiện ngay dưới từng ô, thành công hiện lời cảm ơn tại chỗ.
     document.querySelectorAll('[data-quote-form]').forEach((form) => {
@@ -169,10 +171,11 @@ document.addEventListener('DOMContentLoaded', () => {
             form.querySelectorAll('[data-error-for]').forEach((p) => { p.textContent = ''; });
             form.querySelectorAll('[aria-invalid]').forEach((el) => el.removeAttribute('aria-invalid'));
             let first = null;
-            Object.entries(errors || {}).forEach(([field, messages]) => {
+            Object.entries(errors || {}).forEach(([key, messages]) => {
+                const field = key.replace(/\.\d+$/, ''); // lỗi từng file: attachments.0 → attachments
                 const target = form.querySelector(`[data-error-for="${field}"]`) || form.querySelector('[data-error-for="form"]');
                 if (target) target.textContent = [].concat(messages)[0];
-                const input = form.querySelector(`[name="${field}"]`);
+                const input = form.querySelector(`[name="${field}"], [name="${field}[]"]`);
                 if (input) { input.setAttribute('aria-invalid', 'true'); first ??= input; }
             });
             first?.focus();
@@ -199,10 +202,13 @@ document.addEventListener('DOMContentLoaded', () => {
                     const success = wrapper.querySelector('[data-quote-success]');
                     success.classList.remove('hidden');
                     success.focus();
-                    track('submit_quote', { form_location: form.closest('dialog') ? 'popup' : 'page', product_id: productId || undefined });
+                    track(form.dataset.eventName || 'submit_quote', { form_location: form.closest('dialog') ? 'popup' : 'page', product_id: productId || undefined });
                 } else {
                     showErrors(data.errors || { form: [form.dataset.error || ''] });
-                    if (!data.errors) form.querySelector('[data-error-for="form"]').textContent = document.documentElement.lang === 'vi'
+                    if (!data.errors && response.status === 413) form.querySelector('[data-error-for="form"]').textContent = document.documentElement.lang === 'vi'
+                        ? 'File đính kèm quá lớn. Vui lòng gửi file nhỏ hơn.'
+                        : 'Attachments are too large. Please send smaller files.';
+                    else if (!data.errors) form.querySelector('[data-error-for="form"]').textContent = document.documentElement.lang === 'vi'
                         ? 'Chưa gửi được (phiên làm việc hết hạn). Vui lòng tải lại trang và gửi lại.'
                         : 'Could not send (session expired). Please reload the page and try again.';
                 }

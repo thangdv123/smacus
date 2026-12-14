@@ -1,5 +1,5 @@
 {{-- Trang tĩnh (Giới thiệu, Liên hệ, OEM…): tiêu đề, nội dung, FAQ của trang. Trang Liên hệ có thêm khung thông tin. --}}
-<x-layouts.site :title="$title" :description="$metaDescription" :alternates="$alternates" :quote-banner="! $isContact">
+<x-layouts.site :title="$title" :description="$metaDescription" :alternates="$alternates" :quote-banner="! $isContact && ! $leadForm">
     <x-site.breadcrumb :items="$breadcrumbs" />
 
     <div @class(['container-site py-10 lg:py-14', 'grid gap-12 lg:grid-cols-[1fr_360px]' => $isContact])>
@@ -15,6 +15,15 @@
                     <h2 class="font-display text-2xl font-semibold uppercase text-ink">{{ __('site.quote_form.title') }}</h2>
                     <p class="mt-1 mb-6 text-sm text-neutral-600">{{ __('site.quote_form.intro') }}</p>
                     <x-site.quote-form id="quote-contact" />
+                </section>
+            @endif
+
+            @if ($leadForm)
+                {{-- Form riêng của trang: đăng ký đại lý / RFQ xuất khẩu / OEM --}}
+                <section id="form" class="mt-10 scroll-mt-28 border border-neutral-200 p-6 sm:p-8">
+                    <h2 class="font-display text-2xl font-semibold uppercase text-ink">{{ __('site.lead_forms.'.$leadForm.'.title') }}</h2>
+                    <p class="mt-1 mb-6 text-sm text-neutral-600">{{ __('site.lead_forms.'.$leadForm.'.intro') }}</p>
+                    <x-site.lead-form :form="$leadForm" />
                 </section>
             @endif
 
