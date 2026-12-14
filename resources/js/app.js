@@ -169,6 +169,16 @@ document.addEventListener('DOMContentLoaded', () => {
         dialog.addEventListener('click', (e) => { if (e.target === dialog) dialog.close(); });
     });
 
+    // Trang có thể đã được cache (P8) → mã CSRF trong HTML là của người xem trước: lấy mã mới ngay trước khi gửi.
+    const refreshCsrf = async (form) => {
+        const input = form.querySelector('input[name="_token"]');
+        if (!input) return;
+        try {
+            const response = await fetch('/csrf-token', { headers: { Accept: 'application/json' }, credentials: 'same-origin', cache: 'no-store' });
+            if (response.ok) input.value = (await response.json()).token;
+        } catch { /* giữ mã cũ */ }
+    };
+
     // Gửi form bằng fetch: lỗi hiện ngay dưới từng ô, thành công hiện lời cảm ơn tại chỗ.
     document.querySelectorAll('[data-quote-form]').forEach((form) => {
         const wrapper = form.closest('[data-quote-wrapper]');
@@ -193,6 +203,7 @@ document.addEventListener('DOMContentLoaded', () => {
             button.disabled = true;
             button.textContent = button.dataset.sending;
             try {
+                await refreshCsrf(form);
                 const response = await fetch(form.action, {
                     method: 'POST',
                     body: new FormData(form),

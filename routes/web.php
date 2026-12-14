@@ -21,6 +21,11 @@ Route::get('/sitemap-{locale}.xml', [SeoController::class, 'sitemap'])->whereIn(
 Route::get('/robots.txt', [SeoController::class, 'robots'])->name('robots');
 Route::get('/llms.txt', [SeoController::class, 'llms'])->name('llms');
 
+// P8: mã CSRF mới cho form trong trang đã cache (JS gọi ngay trước khi gửi form). Không cache.
+Route::get('/csrf-token', fn () => response()->json(['token' => csrf_token()])->header('Cache-Control', 'no-store, private'))
+    ->middleware('throttle:60,1')
+    ->name('csrf.token');
+
 // Nút chọn ngôn ngữ trên thanh trên cùng.
 Route::get('/ngon-ngu/{locale}', [LanguageController::class, 'switch'])
     ->whereIn('locale', ['vi', 'en'])

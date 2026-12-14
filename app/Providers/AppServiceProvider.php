@@ -39,6 +39,14 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // P8: sửa nội dung (mọi model App\Models\*, trừ lead / user / redirect) → xóa cache toàn trang public.
+        \Illuminate\Support\Facades\Event::listen(
+            ['eloquent.saved: *', 'eloquent.deleted: *', 'eloquent.restored: *'],
+            fn (string $event, array $data) => $data[0] instanceof \Illuminate\Database\Eloquent\Model ? \App\Support\PageCache::modelChanged($data[0]) : null,
+        );
+        // `php artisan optimize` / `optimize:clear` (khi deploy) cũng xóa cache trang.
+        $this->optimizes(optimize: 'page-cache:clear', clear: 'page-cache:clear', key: 'page-cache');
+
         // Form yêu cầu báo giá: tối đa 3 lần / phút và 20 lần / ngày cho mỗi IP.
         \Illuminate\Support\Facades\RateLimiter::for('quote', fn (\Illuminate\Http\Request $request) => [
             \Illuminate\Cache\RateLimiting\Limit::perMinute(3)->by('quote-m:'.$request->ip())
@@ -78,6 +86,6 @@ class AppServiceProvider extends ServiceProvider
 
         return $request->expectsJson()
             ? response()->json(['ok' => false, 'errors' => ['form' => [$message]]], 429)
-            : back()->withInput()->withErrors(['form' => $message]);
+            : redirect(\App\Support\PageCache::errorUrl(url()->previous()))->withInput()->withErrors(['form' => $message]);
     }
 }

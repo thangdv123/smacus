@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Site\Concerns;
 
 use App\Models\Product;
+use App\Support\PageCache;
 use App\Support\PublicUrl;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -60,7 +61,8 @@ trait HandlesLeadForms
                 return response()->json(['ok' => false, 'errors' => $e->errors()], 422);
             }
 
-            throw $e;
+            // Quay lại trang form kèm ?form_error=1 → không lấy bản cache (cần hiện lỗi + dữ liệu đã nhập).
+            throw $e->redirectTo(PageCache::errorUrl(url()->previous()));
         }
     }
 
