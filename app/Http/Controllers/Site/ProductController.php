@@ -75,7 +75,7 @@ class ProductController extends Controller
             'sort' => $this->sort($request),
             'faqs' => $this->faqs($category, $locale),
             'alternates' => PublicUrl::alternates([$category, $category->parent, 'products_index']),
-            'seo' => ['hreflang' => Seo::pair($category), 'image' => Seo::image($t->og_image_id)],
+            'seo' => ['hreflang' => Seo::pair($category), 'image' => Seo::image($t->og_image_id, $category->image_id)],
         ]);
     }
 

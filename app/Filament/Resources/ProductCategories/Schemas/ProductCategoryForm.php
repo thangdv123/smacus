@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\ProductCategories\Schemas;
 
+use App\Filament\Forms\Components\MediaPicker;
 use App\Filament\Support\Bilingual;
 use App\Models\ProductCategory;
 use Filament\Forms\Components\Select;
@@ -37,6 +38,10 @@ class ProductCategoryForm
                             ->label('Đang hoạt động')
                             ->default(true)
                             ->inline(false),
+                        MediaPicker::make('image_id')
+                            ->label('Ảnh đại diện danh mục')
+                            ->helperText('Dùng chung tiếng Việt/English. Hiện ở băng chuyền "Danh mục sản phẩm" trang chủ; trống thì lấy ảnh OG, rồi đến ảnh sản phẩm đầu tiên. Nên dùng ảnh ngang (khoảng 16:10).')
+                            ->columnSpanFull(),
                     ]),
 
                 Bilingual::tabs(fn (string $locale): array => [

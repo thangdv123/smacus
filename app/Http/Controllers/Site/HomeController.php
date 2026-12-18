@@ -112,16 +112,21 @@ class HomeController extends Controller
             ->values();
     }
 
-    /** Danh mục cấp 1 (băng chuyền nền tối): ảnh = ảnh đại diện sản phẩm đầu tiên. */
+    /** Danh mục cấp 1 (băng chuyền nền tối): ảnh = ảnh đại diện danh mục → ảnh OG (theo ngôn ngữ) → ảnh sản phẩm đầu tiên. */
     private function categories(): Collection
     {
         $categories = ProductCategory::query()
             ->whereNull('parent_id')
             ->where('is_active', true)
             ->whereHas('translations', $this->published())
-            ->with('translations')
+            ->with(['translations', 'image'])
             ->orderBy('sort_order')
             ->get();
+
+        $ogImages = Media::query()
+            ->whereIn('id', $categories->map(fn (ProductCategory $c) => $c->translate($this->locale)?->og_image_id)->filter())
+            ->get()
+            ->keyBy('id');
 
         $covers = Product::query()
             ->whereIn('product_category_id', $categories->modelKeys())
@@ -140,7 +145,9 @@ class HomeController extends Controller
             'name' => $c->translate($this->locale)->name,
             'description' => Str::limit(trim(strip_tags((string) $c->translate($this->locale)->description)), 140),
             'url' => PublicUrl::forModel($c, $this->locale),
-            'image' => $covers->get($c->id)?->coverImage?->media?->url('medium'),
+            'image' => collect([$c->image, $ogImages->get($c->translate($this->locale)?->og_image_id), $covers->get($c->id)?->coverImage?->media])
+                ->first(fn (?Media $m) => $m?->isImage())
+                ?->url('medium'),
         ]);
     }
 
