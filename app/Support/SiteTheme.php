@@ -20,6 +20,7 @@ class SiteTheme
         'mau-1' => ['Mẫu 1 — Header xanh navy', 'Header nền xanh navy đậm, logo trắng (git tag mau-1).'],
         'mau-2' => ['Mẫu 2 — Header trắng', 'Cùng tông màu với Mẫu 1, nhưng header nền trắng và logo màu xanh để logo nổi bật.'],
         'mau-3' => ['Mẫu 3 — Đen than + vàng chanh', 'Tông màu theo trang tham khảo: header, footer đen than; nút vàng chanh chữ tối; chữ nhấn olive. Logo trắng.'],
+        'mau-4' => ['Mẫu 4 — Ngũ hành', 'Phối đủ 5 hành, logo navy giữ nguyên, header trắng: Thủy = navy (nền tối), Kim = trắng/bạc (nền sáng), Thổ = vàng #eeaf39 (nút), Mộc = xanh ngọc (chữ nhấn), Hỏa = đỏ son (điểm nhỏ: gọi điện, hotline). Vạch 5 màu dưới tiêu đề.'],
     ];
 
     public static function current(): string
@@ -32,6 +33,6 @@ class SiteTheme
     /** Header nền sáng (logo màu thường, chữ menu tối). */
     public static function lightHeader(string $theme): bool
     {
-        return $theme === 'mau-2';
+        return in_array($theme, ['mau-2', 'mau-4'], true);
     }
 }

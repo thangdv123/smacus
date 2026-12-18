@@ -31,3 +31,7 @@ Thumbs.db
 # Bản sao database (chứa dữ liệu khách hàng) — không đưa lên Git
 /*.sql
 /.claude-memory-backup
+
+# Gói chuyển máy (chứa .env, dữ liệu khách) — không đưa lên Git
+/smacus.zip
+/*.zip

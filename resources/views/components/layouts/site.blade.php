@@ -90,7 +90,7 @@
                 @if ($site['hotline'])
                     <a href="{{ $site['hotline_href'] }}" class="flex items-center gap-1.5 hover:text-brand-light" data-event="click_call">
                         <x-site.icon name="phone" class="size-3.5" />
-                        {{ __('site.phone') }}: <span class="text-brand-light">{{ $site['hotline'] }}</span>
+                        {{ __('site.phone') }}: <span class="text-fire-light">{{ $site['hotline'] }}</span>
                     </a>
                 @endif
                 @if ($site['email'])
@@ -324,7 +324,7 @@
                 <ul class="space-y-3">
                     @if ($site['address'])<li class="flex gap-2"><x-site.icon name="pin" class="mt-0.5 size-4 shrink-0 text-brand-light" /> <span>{!! nl2br(e($site['address'])) !!}</span></li>@endif
                     @if ($site['tax_code'])<li class="flex gap-2"><x-site.icon name="id-card" class="mt-0.5 size-4 shrink-0 text-brand-light" /> <span>{{ __('site.tax_code') }}: {{ $site['tax_code'] }}</span></li>@endif
-                    @if ($site['hotline'])<li class="flex gap-2"><x-site.icon name="phone" class="mt-0.5 size-4 shrink-0 text-brand-light" /> <a href="{{ $site['hotline_href'] }}" class="hover:text-brand-light" data-event="click_call">{{ $site['hotline'] }}</a></li>@endif
+                    @if ($site['hotline'])<li class="flex gap-2"><x-site.icon name="phone" class="mt-0.5 size-4 shrink-0 text-fire-light" /> <a href="{{ $site['hotline_href'] }}" class="hover:text-brand-light" data-event="click_call">{{ $site['hotline'] }}</a></li>@endif
                     @if ($site['email'])<li class="flex gap-2"><x-site.icon name="mail" class="mt-0.5 size-4 shrink-0 text-brand-light" /> <a href="mailto:{{ $site['email'] }}" class="hover:text-brand-light">{{ $site['email'] }}</a></li>@endif
                     @if ($site['working_hours'])<li class="flex gap-2"><x-site.icon name="clock" class="mt-0.5 size-4 shrink-0 text-brand-light" /> {{ $site['working_hours'] }}</li>@endif
                 </ul>
@@ -372,7 +372,7 @@
         @foreach ($floating as $button)
             <a href="{{ $button['href'] }}" @if ($button['blank']) target="_blank" rel="noopener" @endif data-event="{{ $button['event'] }}"
                class="flex flex-col items-center gap-1 px-1 py-2 text-[11px] text-neutral-600 hover:text-accent-dark lg:col-span-full lg:py-3">
-                <x-site.icon :name="$button['icon']" class="size-6 text-accent-dark" />
+                <x-site.icon :name="$button['icon']" @class(['size-6', 'text-fire' => $button['event'] === 'click_call', 'text-accent-dark' => $button['event'] !== 'click_call']) />
                 <span class="text-center leading-tight">{{ $button['label'] }}</span>
             </a>
         @endforeach
