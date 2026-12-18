@@ -11,7 +11,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
  * Lead từ các form public (báo giá, đại lý, RFQ, xin mẫu, OEM) hoặc nhân viên nhập tay.
- * Không gửi email — chỉ thông báo trong admin (badge + chuông Filament).
+ * Không gửi email — thông báo trong admin (badge + chuông Filament) + Zalo Bot (App\Services\ZaloBot).
  */
 class Lead extends Model
 {
@@ -51,6 +51,15 @@ class Lead extends Model
         static::created(function (Lead $lead): void {
             if (! self::$muteNotifications) {
                 $lead->notifyAdmins();
+
+                // Báo qua Zalo Bot sau khi đã trả trang cho khách (khách không phải chờ Zalo),
+                // lúc đó file đính kèm cũng đã lưu xong.
+                $id = $lead->id;
+                app()->terminating(function () use ($id): void {
+                    if ($fresh = Lead::find($id)) {
+                        \App\Services\ZaloBot::notifyLead($fresh);
+                    }
+                });
             }
         });
     }
